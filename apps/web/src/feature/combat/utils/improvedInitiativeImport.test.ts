@@ -35,7 +35,7 @@ describe("parseImprovedInitiative", () => {
     const monster = result.monsters[0];
     expect(monster.name).toBe("Bullywug");
     expect(monster.source).toBe("custom");
-    expect(monster.folder).toBe("Hexenlicht");
+    expect(monster.folder).toBe("Importiert");
     expect(monster.maxHp).toBe(11);
     expect(monster.armorClass).toBe(15);
     expect(monster.strength).toBe(12);
@@ -45,10 +45,23 @@ describe("parseImprovedInitiative", () => {
     });
   });
 
-  it("should_default_monster_folder_to_Eigene_when_path_missing", () => {
-    const root = { "Creatures.abc": statBlock({ Path: "" }) };
+  it("should_always_use_Importiert_folder_regardless_of_path", () => {
+    const root = { "Creatures.abc": statBlock({ Path: "Hexenlicht" }) };
     const result = parseImprovedInitiative(root);
-    expect(result.monsters[0].folder).toBe("Eigene");
+    expect(result.monsters[0].folder).toBe("Importiert");
+  });
+
+  it("should_sanitize_invalid_filename_characters_in_names", () => {
+    const root = {
+      "Creatures.abc": statBlock({ Name: 'Drogan "Keule" Steinkeil' }),
+      "PersistentCharacters.pc1": {
+        Name: 'Drogan "Keule" Steinkeil',
+        StatBlock: statBlock({ Name: 'Drogan "Keule" Steinkeil' }),
+      },
+    };
+    const result = parseImprovedInitiative(root);
+    expect(result.monsters[0].name).toBe("Drogan -Keule- Steinkeil");
+    expect(result.players[0].name).toBe("Drogan -Keule- Steinkeil");
   });
 
   it("should_map_persistent_characters_to_character_sheets", () => {

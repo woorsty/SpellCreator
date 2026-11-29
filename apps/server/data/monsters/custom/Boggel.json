@@ -1,0 +1,87 @@
+{
+  "id": "9bbfdcf6-e905-471f-ba2b-994eed8b8e84",
+  "name": "Boggel",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 18,
+  "maxHp": 18,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 8,
+  "dexterity": 18,
+  "constitution": 13,
+  "intelligence": 6,
+  "wisdom": 12,
+  "charisma": 7,
+  "savingThrowStrength": -1,
+  "savingThrowDexterity": 4,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": -2,
+  "savingThrowWisdom": 1,
+  "savingThrowCharisma": -2,
+  "skills": [
+    {
+      "name": "Fingerfertigkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 15"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [
+    "Feuer"
+  ],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Sylvanisch"
+  ],
+  "challengeRating": "1/8",
+  "traits": [],
+  "actions": [
+    {
+      "name": "Prügeln",
+      "description": "Nahkampf\n+1 Treffer\n1 Ziel\n1W6-1 Wucht"
+    },
+    {
+      "name": "Ölfläche",
+      "description": "Boggel erzeugt Lache aus nicht entflammbaren Öl. \nEinige Zentimeter tief, bedeckt den Bereich des Boggels\nFür alle Kreaturen außer Boggel schwieriges Gelände\nBleibt 1h\nÖl hat zusatzeffekt (nach Wahl des Boggel):"
+    },
+    {
+      "name": "Klebriges Öl",
+      "description": "Alle Kreaturen außer Boggel, die in Lache geraten oder Zug darin beginnen, müssen SG-11 Stärkerettungswurf bestehen oder sie bleiben kleben und sind festgesetzt. Sie können dann Aktion verwenden, um sich zu befreien und sich an die nächste freie Stelle zu begeben"
+    },
+    {
+      "name": "Schlüpfriges Öl",
+      "description": "Alle Kreaturen außer Boggel, die in die Lache geraten oder Zug darin beginnen, müssen SG-11 Geschicklichkeitsrettungswurf bestehen oder sie rutschen aus und sind liegend"
+    }
+  ],
+  "bonusActions": [
+    {
+      "name": "Boggel-Öl",
+      "description": "Dem Boggel läuft nicht entflammbares Öl aus den Poren und verleiht ihm einen Vorteil, bis er die Bonusaktion erneut nutzt:\n\nKlebriges Öl:\nBoggel ist im Vorteil bei Athletikwürfen zum Packen eines Gegners und Attributswürfen um eine Kreatur, Oberfläche oder Gegenstand im Griff zu halten\nAußerdem ohne Attributswürfen schwierige Oberflächen erklimmen und sich kopfüber an Decken bewegen\n\nSchlüpfriges Öl:\nBoggel ist bei Akrobatikwürfen zum Entkommen aus Fesseln und Griffen im Vorteil und kann sich durch Öffnungen bewegen, die für winzige Kreaturen groß genug sind, ohne sich quetschen zu müssen"
+    },
+    {
+      "name": "Dimmensionsspalt",
+      "description": "Boggel erzeugt einen unsichtbaren und unbeweglichen Spalt in einer Öffnung innerhalb von 1,5m von ihm, die er sehen kann, sofern der Bereich höchsten 3m pro Seite misst.\nDer Dimensionsspalt überbrückt diesen Bereich und einen Punkt innerhalb von 9m vom Boggel, den er sehen kann oder definieren kann (Bsp. \"9m vor mir\").\nWenn der Boggel sich neben dem Spalt befindet, kann er hindurchblicken und gilt als dem Zielpunkt benachbart. Gegenstände oder Körperteile, die er durch den Spalt steckt, erscheinen am Zielpunkt. Nur der Boggel kann den Spalt verwenden. Der Spalt bleibt bis zum Ende des nächsten Zugs des Boggel bestehen."
+    }
+  ],
+  "legendaryActions": [],
+  "mythicActions": []
+}

@@ -1,0 +1,83 @@
+{
+  "id": "40689d92-5844-4956-a040-a5fd6162ffc5",
+  "name": "Düsterling-Ältester",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 27,
+  "maxHp": 27,
+  "tempHp": 0,
+  "armorClass": 15,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Eigene",
+  "strength": 13,
+  "dexterity": 17,
+  "constitution": 12,
+  "intelligence": 10,
+  "wisdom": 14,
+  "charisma": 13,
+  "savingThrowStrength": 1,
+  "savingThrowDexterity": 3,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 2,
+  "savingThrowCharisma": 1,
+  "skills": [
+    {
+      "name": "Akrobatik",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Täuschen",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Blindsicht 9m",
+    "Dunkelsicht 36m",
+    "Passive Wahrnehmung 16"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Elfisch",
+    "Sylvanisch"
+  ],
+  "challengeRating": "2",
+  "traits": [
+    {
+      "name": "Todesbrand",
+      "description": "Wenn Ältester stirbt, strahlt magisches Licht im Radius von 3m aus Leiche, die ebenso wie alle Gegenstände im Bereich, die nicht magisch oder metallen sind, zu Asche verbrennt\nJede Kreatur im Bereich muss SG-11-Konst Rettungswurf ausführen, sonst 2W6 gleißenden Schaden und ist bis zum Anfang des nächsten Zugs blind. Sonst halber Schaden und nicht blind"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "2 Krummsäbelangriffe"
+    },
+    {
+      "name": "Krumssäbel",
+      "description": "+5 Treffer\n1,5 Reichweite\n1 Ziel\n1W6+3 Hieb + 2W6 Nekrotisch"
+    },
+    {
+      "name": "Dunkelheit (wird nach Rast aufgeladen)",
+      "description": "Wirkt Zauber Dunkelheit ohne Materialien und verwendet Weisheit zum Zaubern"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

@@ -1,0 +1,73 @@
+{
+  "id": "f415765d-3580-4c5d-8da7-3424492bca46",
+  "name": "Bullywug-Ritter",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 66,
+  "maxHp": 66,
+  "tempHp": 0,
+  "armorClass": 18,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Eigene",
+  "imageUrl": "https://s1.directupload.eu/images/250923/ce6y3vz5.png",
+  "strength": 16,
+  "dexterity": 12,
+  "constitution": 13,
+  "intelligence": 9,
+  "wisdom": 11,
+  "charisma": 14,
+  "savingThrowStrength": 3,
+  "savingThrowDexterity": 1,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": -1,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": 2,
+  "skills": [],
+  "senses": [
+    "Passive Wahrnehmung 10"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Bullyuwg",
+    "Gemeinsprache"
+  ],
+  "traits": [
+    {
+      "name": "Amphibie",
+      "description": "Kann Luft und Wasser atmen"
+    },
+    {
+      "name": "Mit Fröschen reden",
+      "description": "Kann mit Fröschen und Kröten einfach kommunizieren"
+    },
+    {
+      "name": "Sprung aus dem Stand",
+      "description": "Kann ohne Anlauf 6m weit und 3m hoch springen"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Führt zwei Angriffe mit Glefe aus"
+    },
+    {
+      "name": "Glefe",
+      "description": "Nahkampf (3m)\n+5 Treffer\nEin Ziel\n1W10+3 Hieb"
+    }
+  ],
+  "bonusActions": [
+    {
+      "name": "Quaken der Bezauberung",
+      "description": "Quakt laut und zielt auf Kreatur in 9m Reichweite, die er sehen kann\nDas Ziel muss SG-12 Weisheitsrettungswurf bestehen oder es ist bis zum Ende seines nächsten Zugs bezaubert"
+    }
+  ],
+  "legendaryActions": [],
+  "mythicActions": []
+}

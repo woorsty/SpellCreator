@@ -1,0 +1,82 @@
+{
+  "id": "c97be547-5c97-49c3-ae28-1b45fd8a4922",
+  "name": "Flinkling",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 10,
+  "maxHp": 10,
+  "tempHp": 0,
+  "armorClass": 16,
+  "movementRate": 36,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 4,
+  "dexterity": 23,
+  "constitution": 13,
+  "intelligence": 10,
+  "wisdom": 12,
+  "charisma": 7,
+  "savingThrowStrength": -3,
+  "savingThrowDexterity": 6,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 1,
+  "savingThrowCharisma": -2,
+  "skills": [
+    {
+      "name": "Akrobatik",
+      "bonus": 0
+    },
+    {
+      "name": "Fingerfertigkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 15"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Sylvanisch"
+  ],
+  "challengeRating": "1",
+  "traits": [
+    {
+      "name": "Entrinnen",
+      "description": "Wenn Geschicklichkeitsrettungswurf gefordert wird, um den Schaden zu halbieren, bekommt er keinen Schaden bei Erfolg und halben bei Misserfolg"
+    },
+    {
+      "name": "Verschwommene Bewegung",
+      "description": "Angriffe gegen ihn sind im Nachteil, solange nicht kampfunfähig oder Bewegung aufgebraucht ist"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "3 Dolchangriffe"
+    },
+    {
+      "name": "Dolch",
+      "description": "+8 Treffer\n1,5m Reichweite oder (6/18)\nEin Ziel\n1W4+6 Stich"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

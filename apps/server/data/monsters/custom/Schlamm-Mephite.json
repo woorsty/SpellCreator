@@ -1,0 +1,64 @@
+{
+  "id": "a70491eb-c2d6-46a8-a64e-13d88e8bf40c",
+  "name": "Schlamm-Mephite",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 27,
+  "maxHp": 27,
+  "tempHp": 0,
+  "armorClass": 11,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Eigene",
+  "imageUrl": "https://s1.directupload.eu/images/250923/7jmcmpxx.png",
+  "strength": 8,
+  "dexterity": 12,
+  "constitution": 12,
+  "intelligence": 9,
+  "wisdom": 11,
+  "charisma": 7,
+  "savingThrowStrength": -1,
+  "savingThrowDexterity": 1,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": -1,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": -2,
+  "skills": [],
+  "senses": [],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [
+    "Gift"
+  ],
+  "conditionImmunities": [
+    "Gift"
+  ],
+  "languages": [],
+  "challengeRating": "1/4",
+  "traits": [
+    {
+      "name": "Todesplatzer",
+      "description": "Wenn er Stirbt, explodiert er in einer Schlammwolke\nJede Mittelgroße oder kleine Kreatur innerhalb von 1,5m muss einen SG-11 Geschicklichkeitsrettungswurf bestehen oder es ist bis zum Ende seines nächsten Zuges festgesetzt"
+    },
+    {
+      "name": "Falsches Erscheinungsbild",
+      "description": "Wenn der Mephite regungslos ist, ist er nicht erkennbar"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Fäuste",
+      "description": "Nahkampf\n+3 Treffer\n1 Ziel\n1W6+1 Hieb"
+    },
+    {
+      "name": "Schlammatem (6x)",
+      "description": "Atmet Schlamm auf Kreatur innerhalb von 1,5m\nWenn Mittelgroß oder kleiner muss das Ziel einen SG-11 Geschicklichkeitsrettungswurf bestehen oder es ist für 1min festgesetzt\nNach jeden Zug wird der Wurf wiederholt"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

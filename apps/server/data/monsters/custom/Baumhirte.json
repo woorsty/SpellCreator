@@ -1,0 +1,74 @@
+{
+  "id": "3ebfabab-ce2e-4588-bee1-c040fba1a11e",
+  "name": "Baumhirte",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 138,
+  "maxHp": 138,
+  "tempHp": 0,
+  "armorClass": 16,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Eigene",
+  "strength": 23,
+  "dexterity": 8,
+  "constitution": 21,
+  "intelligence": 12,
+  "wisdom": 16,
+  "charisma": 12,
+  "savingThrowStrength": 6,
+  "savingThrowDexterity": -1,
+  "savingThrowConstitution": 5,
+  "savingThrowIntelligence": 1,
+  "savingThrowWisdom": 3,
+  "savingThrowCharisma": 1,
+  "skills": [],
+  "senses": [
+    "Passive Wahrnehmung 13"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Druidisch",
+    "Elfisch",
+    "Sylvanisch"
+  ],
+  "challengeRating": "9",
+  "traits": [
+    {
+      "name": "Falsches Erscheinungsbild",
+      "description": "Solange unbewegt: Wirkt wie ein Baum"
+    },
+    {
+      "name": "Belagerungsmonster",
+      "description": "Verursacht doppelten Schaden an Gegenstände und Struckturen"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "2 Schläge"
+    },
+    {
+      "name": "Schlag",
+      "description": "+10 Treffen\n1,5m Reichweite\n1 Ziel\n3W6+6 Wucht"
+    },
+    {
+      "name": "Felsen",
+      "description": "+10 Treffen\n18m/54m\n1 Ziel\n4W10+6 Wucht"
+    },
+    {
+      "name": "Bäume beleben (1/Tag)",
+      "description": "Belebt 1-2 Bäume im Umkreis von 18m\nHaben gleiche Werte wie er (Außer Int und Cha = 1 und können nicht sprechen und haben nur Schlag)\nBleibt 1 Tag oder wenn mehr als 36m weg von Baumhirte\nSchlägt dann wieder wurzeln"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

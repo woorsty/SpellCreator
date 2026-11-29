@@ -1,0 +1,65 @@
+{
+  "id": "b194d591-87f3-48c4-8c5c-241105de1543",
+  "name": "Zweigplage",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 4,
+  "maxHp": 4,
+  "tempHp": 0,
+  "armorClass": 13,
+  "movementRate": 6,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Phandalin",
+  "imageUrl": "https://www.dndbeyond.com/avatars/thumbnails/16/464/1000/1000/636376286997771487.png",
+  "strength": 6,
+  "dexterity": 13,
+  "constitution": 12,
+  "intelligence": 4,
+  "wisdom": 8,
+  "charisma": 3,
+  "savingThrowStrength": -2,
+  "savingThrowDexterity": 1,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": -3,
+  "savingThrowWisdom": -1,
+  "savingThrowCharisma": -4,
+  "skills": [
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Blindsicht 18m, darüber hinaus blind",
+    "Passive Wahrnehmung 9"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [
+    "Blind",
+    "Taub"
+  ],
+  "languages": [
+    "Versteht Gemeinsprache"
+  ],
+  "challengeRating": "1/8",
+  "traits": [
+    {
+      "name": "Falsches Erscheinungsbild",
+      "description": "Solange die Plage bewegungslos bleibt, kann man ihn nicht von einem toten Gebüsch unterscheiden"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Klauen",
+      "description": "Nahkampf\n+3 Treffer\n1 Ziel\n1W4+1 Stich"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

@@ -1,0 +1,71 @@
+{
+  "id": "810eff4b-4552-44d4-b95e-0dd330e2655f",
+  "name": "Bullywug",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 11,
+  "maxHp": 11,
+  "tempHp": 0,
+  "armorClass": 15,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "imageUrl": "https://s1.directupload.eu/images/250923/o9977yof.png",
+  "strength": 12,
+  "dexterity": 12,
+  "constitution": 13,
+  "intelligence": 7,
+  "wisdom": 10,
+  "charisma": 7,
+  "savingThrowStrength": 1,
+  "savingThrowDexterity": 1,
+  "savingThrowConstitution": 1,
+  "savingThrowIntelligence": -2,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": -2,
+  "skills": [],
+  "senses": [],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [],
+  "traits": [
+    {
+      "name": "Amphibie",
+      "description": "Kann Wasser und Luft atmen"
+    },
+    {
+      "name": "Mit Fröschen reden",
+      "description": "Kann simple Kommunikation mit Fröschen und Kröten reden"
+    },
+    {
+      "name": "Sumpf Camouflage",
+      "description": "Vorteil bei Heimlichkeit in Sumpfigen Terrain"
+    },
+    {
+      "name": "Sprung aus dem Stand",
+      "description": "Kann mit oder ohne Anlauf 6m weit und 3m hoch springen"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Kann 2 Nahkampfangriffe: je Biss und Speer"
+    },
+    {
+      "name": "Biss",
+      "description": "Nahkampf\n+3 Treffen\n1 Ziel\n1W4+1 Stich"
+    },
+    {
+      "name": "Speer",
+      "description": "Nah- oder Fernkampf (6/18)\n+3 Treffer\n1 Ziel\n1W6+1 Stich Einhändig/Geworfen\n1W8+1 Stich Zweihändig"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

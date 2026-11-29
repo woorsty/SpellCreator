@@ -1,0 +1,72 @@
+{
+  "id": "94a88cbe-68fa-4147-b99e-f88c44e948aa",
+  "name": "Beobachter",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 39,
+  "maxHp": 39,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 0,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Phandalin",
+  "description": "Ein Beobachter ist ein kugelförmiges Monster, das man beauftragen kann, einen Schatz für einen Zeitraum zu beschützen, der 101 Jahre nicht übersteigen darf. Wenn der Schatz gestohlen oder zerstört wird, ehe die Zeit des Dienstes für den Beobachter endet, kehrt die Kreatur auf ihre Heimatebene zurück. Ansonsten verlässt sie niemals ihren Posten.",
+  "strength": 8,
+  "dexterity": 14,
+  "constitution": 14,
+  "intelligence": 13,
+  "wisdom": 14,
+  "charisma": 11,
+  "savingThrowStrength": -1,
+  "savingThrowDexterity": 2,
+  "savingThrowConstitution": 2,
+  "savingThrowIntelligence": 1,
+  "savingThrowWisdom": 2,
+  "savingThrowCharisma": 0,
+  "skills": [],
+  "senses": [
+    "Dunkelsicht 36m",
+    "Passive Wahrnehmung 16"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [
+    "Liegend"
+  ],
+  "languages": [
+    "Gemeinsprache",
+    "Tiefe Sprache"
+  ],
+  "challengeRating": "3",
+  "traits": [
+    {
+      "name": "Schweben",
+      "description": "Der Beobachter schwebt, solange er lebt"
+    },
+    {
+      "name": "Telepathie",
+      "description": "Der Beobachter kann telepathisch mit jeder Kreatur innerhalb von 36m um sich herum kommunizieren, die eine Sprache verstehen kann."
+    }
+  ],
+  "actions": [
+    {
+      "name": "Augenstrahl",
+      "description": "Der Beobachter nutzt pro Runde zwei der folgenden Augenstrahlen, dabei kann er jeden Augenstrahl nur einmal pro Zug verwenden. Jeder Augenstrahl kann eine oder zwei Kreaturen, die der Beobachter innerhalb von 27 um sich herum sehen kann, treffen.\n1. Verwirrungsstrahl. Das Ziel muss einen Weisheitsrettungswurf gegen SG 13 schaffen, sonst kann es bis zum Ende seines nächsten Zugs keine Reaktionen verwenden. In seinem Zug kann sich das Ziel nicht bewegen und verwendet seine Aktion, um einen Nahkampf- oder Fernkampfangriff gegen eine zufällige Kreatur in Reichweite auszuführen. Wenn das Ziel nicht angreifen kann, tut es in seinem Zug nichts.\n2. Lähmender Strahl, Die Zielkreatur muss einen Konstitutionsret-tungswurf gegen SG 13 ablegen, um nicht für 1 Minute gelähmt zu werden. Die Kreatur kann den Rettungswurf am Ende eines jeden ihrer Züge wiederholen und den Effekt bei einem Erfolg beenden.\n3. Furchtstrahl. Die Zielkreatur muss einen Weisheitsrettungswurf gegen SG 13 ablegen, um nicht für 1 Minute verängstigt zu werden. Das Ziel kann den Rettungswurf am Ende eines jeden seiner Züge wiederholen und den Effekt bei einem Erfolg beenden. Dabei erleidet es einen Nachteil, wenn der Beobachter für das Ziel noch sichtbar ist.\n4. Verwundender Strahl. Das Ziel muss einen Konstitutionsrettungs-wurf gegen SG 13 ablegen. Bei einem misslungenen Rettungswurf erleidet es 16 (3W10) nekrotischen Schaden, halb so viel Schaden bei einem erfolgreichen Rettungswurf."
+    },
+    {
+      "name": "Bis",
+      "description": "Nahkampf\n+1 Treffer\n1 Ziel\n1W6-1 Stich"
+    },
+    {
+      "name": "Nahrung und Wasser erschaffen",
+      "description": "Erschafft magisch Nahrung und Wasser um sich selbst für 24h zu ernähren"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

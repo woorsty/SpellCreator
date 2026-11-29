@@ -172,8 +172,24 @@ const [savePlayers, setSavePlayers] = useState(false);
             <span className="text-text-muted text-sm font-serif">
               Runde {combat.round}
             </span>
+            <span className="text-xs text-text-muted">DM-Ansicht</span>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              onClick={async () => {
+                const url = `${window.location.origin}/play/${combat.id}`;
+                try {
+                  await navigator.clipboard.writeText(url);
+                  alert("Spieler-Link kopiert:\n" + url);
+                } catch {
+                  prompt("Spieler-Link kopieren:", url);
+                }
+              }}
+              variant="secondary"
+              size="sm"
+            >
+              Spieler-Link
+            </Button>
             {combat.status === "preparing" && (
               <Button onClick={openStartDialog} size="sm">
                 Kampf starten

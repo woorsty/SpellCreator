@@ -1,0 +1,60 @@
+{
+  "id": "3b7ec52d-90f2-4516-bd0d-9a2d6becb2c8",
+  "name": "Campestri",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": -2,
+  "hp": 2,
+  "maxHp": 2,
+  "tempHp": 0,
+  "armorClass": 12,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 1,
+  "dexterity": 7,
+  "constitution": 10,
+  "intelligence": 4,
+  "wisdom": 10,
+  "charisma": 8,
+  "savingThrowStrength": -5,
+  "savingThrowDexterity": -2,
+  "savingThrowConstitution": 0,
+  "savingThrowIntelligence": -3,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": -1,
+  "skills": [
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Erschütterungssinn 9m",
+    "Passive Wahrnehmung 14"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Versteht Gemeinsprache, spricht aber nur durch nachmachen"
+  ],
+  "challengeRating": "0",
+  "traits": [],
+  "actions": [
+    {
+      "name": "Kopfstoß",
+      "description": "+0 Treffer\n1,5m\n1 Ziel\n1 Wuchtschaden"
+    },
+    {
+      "name": "Sporen (1x täglich)",
+      "description": "Setzt Sporen in 1,5m Radius frei.\nKeine Wirkung auf Elementare, Konstrukte, Pflanzen und Untote\nAlle anderen SG-10 Weisheitsrettungswurf, sonst 1min Kampfunfähig und Bewegung halbiert\nAm Ende eines Zuges kann Rettungswurf wiederholt werden"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

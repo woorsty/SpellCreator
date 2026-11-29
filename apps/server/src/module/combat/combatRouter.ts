@@ -9,6 +9,13 @@ export const createCombatRouter = () => {
   // Combat CRUD
   router.get("/", controller.listCombats);
   router.post("/", controller.createCombat);
+
+  // Encounters (registered before "/:id" so they are not shadowed)
+  router.get("/encounters", controller.listEncounters);
+  router.post("/encounters", controller.saveEncounter);
+  router.get("/encounters/:id", controller.loadEncounter);
+  router.post("/encounters/:id/load", controller.loadEncounterIntoCombat);
+
   router.get("/:id", controller.getCombat);
   router.delete("/:id", controller.deleteCombat);
 
@@ -34,12 +41,6 @@ export const createCombatRouter = () => {
   // Conditions
   router.post("/:id/combatants/:combatantId/conditions", controller.applyCondition);
   router.delete("/:id/combatants/:combatantId/conditions/:conditionId", controller.removeCondition);
-
-  // Encounters
-  router.get("/encounters", controller.listEncounters);
-  router.post("/encounters", controller.saveEncounter);
-  router.get("/encounters/:id", controller.loadEncounter);
-  router.post("/encounters/:id/load", controller.loadEncounterIntoCombat);
 
   return router;
 };

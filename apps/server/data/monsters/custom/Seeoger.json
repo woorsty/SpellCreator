@@ -1,0 +1,64 @@
+{
+  "id": "caca1cc9-219f-477c-ad3e-3d89c394ba83",
+  "name": "Seeoger",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 45,
+  "maxHp": 45,
+  "tempHp": 0,
+  "armorClass": 13,
+  "movementRate": 3,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 10,
+  "dexterity": 10,
+  "constitution": 10,
+  "intelligence": 10,
+  "wisdom": 10,
+  "charisma": 10,
+  "savingThrowStrength": 0,
+  "savingThrowDexterity": 0,
+  "savingThrowConstitution": 0,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": 0,
+  "skills": [],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 10"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Abyssal",
+    "Aqual"
+  ],
+  "challengeRating": "2",
+  "traits": [],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Zwei Angriffe, einen mit Biss und einem mit Klauen oder Harpune"
+    },
+    {
+      "name": "Biss",
+      "description": "Nahkampf\n+6 Treffen\nEin Ziel\n1W8+4 Stich"
+    },
+    {
+      "name": "Klauen",
+      "description": "Nahkampf\n+6 Treffen\n1 Ziel\n2W4+4 Hieb"
+    },
+    {
+      "name": "Harpune",
+      "description": "Nah- und Fernkampf (6/18)\n+6 Treffer\n1 Ziel\n2W6+4 Stich\nWenn das Ziel ein riesiges oder kleineres Wesen ist, muss es einen Stärke-Test gegen den Seeoger bestehen oder wird bis zu 6 Meter in Richtung des Seeogers gezogen."
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

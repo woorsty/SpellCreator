@@ -6,7 +6,7 @@ import {
   type Encounter,
 } from "@repo/domain";
 
-const DEFAULT_FOLDER = "Eigene";
+const IMPORTED_FOLDER = "Importiert";
 const DEFAULT_SPEED = 9;
 
 type IiEntry = { Name?: string; Content?: string; Usage?: string };
@@ -79,6 +79,15 @@ function uid(): string {
   return (
     globalThis.crypto?.randomUUID?.() ?? `ii-${Date.now()}-${Math.random().toString(36).slice(2)}`
   );
+}
+
+/**
+ * Strips characters that are invalid in file names across platforms so the
+ * imported entities can be persisted server-side (which uses the name as the
+ * file name).
+ */
+function sanitizeName(name: string): string {
+  return name.replace(/[<>:"/\\|?*]/g, "-").trim() || "Unbenannt";
 }
 
 function toNumber(value: unknown, fallback = 0): number {
@@ -264,7 +273,8 @@ export function parseImprovedInitiative(
       result.monsters.push(
         statBlockToCombatant(sb, {
           type: "npc",
-          folder: sb.Path || DEFAULT_FOLDER,
+          folder: IMPORTED_FOLDER,
+          name: sanitizeName(sb.Name ?? ""),
         }),
       );
     } else if (
@@ -275,7 +285,11 @@ export function parseImprovedInitiative(
       const sb = pc.StatBlock;
       if (!sb) continue;
       result.players.push(
-        statBlockToCharacterSheet(sb, pc.Path || sb.Path, pc.Name ?? sb.Name),
+        statBlockToCharacterSheet(
+          sb,
+          pc.Path || sb.Path,
+          sanitizeName(pc.Name ?? sb.Name ?? ""),
+        ),
       );
     } else if (key.startsWith("SavedEncounters.") && isRecord(value)) {
       const enc = value as IiEncounter;

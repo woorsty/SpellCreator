@@ -1,0 +1,58 @@
+{
+  "id": "0263c8f0-0a3c-48f2-b8ac-1f7385580ec9",
+  "name": "Riesenschnecke",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 22,
+  "maxHp": 22,
+  "tempHp": 0,
+  "armorClass": 11,
+  "movementRate": 3,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "imageUrl": "https://s1.directupload.eu/images/250922/szhtwak6.png",
+  "strength": 10,
+  "dexterity": 10,
+  "constitution": 10,
+  "intelligence": 10,
+  "wisdom": 10,
+  "charisma": 10,
+  "savingThrowStrength": 0,
+  "savingThrowDexterity": 0,
+  "savingThrowConstitution": 0,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": 0,
+  "skills": [],
+  "senses": [
+    "Dunkelsicht",
+    "Passive Wahrnehmung 10"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [],
+  "traits": [
+    {
+      "name": "Salzosmose",
+      "description": "Wann immer die Schnecke ihren Zug in Kontakt\nmit mindestens 0,5 Kilogramm Salz beginnt, erleidet sie 1W4 nekrotischen Schaden. Wird eine Aktion verwendet, um die Schnecke mit der entsprechenden Menge Salz zu bestreuen, bewirkt dies sofort 1W4 nekrotischen Schaden und weitere 1W4 nekrotischen Schaden zu Beginn ihrer nächsten Runde (dann löst sich das Salz), sofern die Schnecke sich nicht in ihr Haus zurückgezogen hat."
+    }
+  ],
+  "actions": [
+    {
+      "name": "Hieb",
+      "description": "Nahkampf\n+4 Treffen\nEin Ziel\n1W6+2 Wucht"
+    },
+    {
+      "name": "Panzerverteidigung",
+      "description": "Die Schnecke zieht sich in ihr Haus zurück und hat einen Bonus von +4 auf ihre RK, bis sie wieder hervorkommt. Sie kann als Bonusaktion in ihrem Zug aus dem Haus hervorkommen."
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

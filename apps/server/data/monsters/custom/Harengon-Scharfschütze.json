@@ -1,0 +1,72 @@
+{
+  "id": "112c0ee2-8186-4634-844e-7ee6d456a45e",
+  "name": "Harengon-Scharfschütze",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 9,
+  "maxHp": 9,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 10,
+  "dexterity": 17,
+  "constitution": 11,
+  "intelligence": 10,
+  "wisdom": 13,
+  "charisma": 10,
+  "savingThrowStrength": 0,
+  "savingThrowDexterity": 3,
+  "savingThrowConstitution": 0,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 1,
+  "savingThrowCharisma": 0,
+  "skills": [
+    {
+      "name": "Athletik",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Passive Wahrnehmung 15"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Sylvanisch"
+  ],
+  "traits": [
+    {
+      "name": "Sprung aus dem Stand",
+      "description": "Der Harengon kann mit oder ohne Anlauf bis zu 6m weit und 3m hoch springen"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Knüppel",
+      "description": "Nahkampf\n+2 Treffen\nEin Ziel\n1W4 Wucht"
+    },
+    {
+      "name": "Leichte Armbrust",
+      "description": "Fernkampf (96m)\nEin Ziel\n+5 Treffen (Nur vollständige Deckung hilft)\n1W8+3 Stich\n\nDirekt nach Angriff kann er sich verstecken"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

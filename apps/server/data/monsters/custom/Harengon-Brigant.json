@@ -1,0 +1,72 @@
+{
+  "id": "e9fdfaa0-e264-4964-9075-30d7ac9cd337",
+  "name": "Harengon-Brigant",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 9,
+  "maxHp": 9,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 10,
+  "dexterity": 10,
+  "constitution": 10,
+  "intelligence": 10,
+  "wisdom": 10,
+  "charisma": 10,
+  "savingThrowStrength": 0,
+  "savingThrowDexterity": 0,
+  "savingThrowConstitution": 0,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": 0,
+  "skills": [
+    {
+      "name": "Akrobatik",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Passive Wahrnehmung 14"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Sylvanisch"
+  ],
+  "traits": [
+    {
+      "name": "Rudeltaktik",
+      "description": "Der Harengon ist bei Angriffswürfen gegen eine Kreatur im Vorteil, wenn sich mindestens einer seiner Verbündeten, der nicht kampfunfähig ist, innerhalb von 1,5m von der Kreatur befindet"
+    },
+    {
+      "name": "Sprung aus dem Stand",
+      "description": "Der Harengon kann mit oder ohne Anlauf bis zu 6m weit und bis zu 3m hoch springen"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Knüppel",
+      "description": "Nahkampf: \n+4 Treffer\nEin Ziel\n1W4+2 Wucht"
+    },
+    {
+      "name": "Schleuder",
+      "description": "Fernkampf (9/36)\n+5 Treffer\nEin Ziel\n1W4+3 Wucht"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

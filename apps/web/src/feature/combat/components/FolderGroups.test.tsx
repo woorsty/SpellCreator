@@ -65,4 +65,10 @@ describe("FolderGroups", () => {
     renderGroups({ items: [], emptyLabel: <div>Nichts da</div> });
     expect(screen.getByText("Nichts da")).toBeTruthy();
   });
+
+  it("should_render_pinned_folder_last_when_pinToBottom_set", () => {
+    renderGroups({ pinToBottom: "Bestien" });
+    const headers = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(headers[headers.length - 1]).toBe("▼ Bestien");
+  });
 });

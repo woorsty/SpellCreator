@@ -1,0 +1,78 @@
+{
+  "id": "0c6249f5-6f00-4fb2-9148-731675d35d47",
+  "name": "Rotkappe",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 45,
+  "maxHp": 45,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 7,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 18,
+  "dexterity": 13,
+  "constitution": 18,
+  "intelligence": 10,
+  "wisdom": 12,
+  "charisma": 9,
+  "savingThrowStrength": 4,
+  "savingThrowDexterity": 1,
+  "savingThrowConstitution": 4,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 1,
+  "savingThrowCharisma": -1,
+  "skills": [
+    {
+      "name": "Athletik",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 13"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Sylvanisch"
+  ],
+  "challengeRating": "3",
+  "traits": [
+    {
+      "name": "Eisenstiefel",
+      "description": "Ist bei Geschicklichkeitswürfen im Nachteil"
+    },
+    {
+      "name": "Große Stärke",
+      "description": "Gillt beim Zupacken als mittelgroß\nAußerdem bei Angriffswürfen nicht im Nachteil, wenn schwere Waffe geführt"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "3 Böse Sichel Angriffe"
+    },
+    {
+      "name": "Böse Sichel",
+      "description": "+6 Treffer\n1,5m\n1 Ziel\n2W4+4 Hieb"
+    },
+    {
+      "name": "Eiserne Verfolgung",
+      "description": "Bewegt sich bis zur Bewegungsrate auf Kreatur zu, die sie sehen kann und tritt sie mit den Eisenstiefeln.\nDas Ziel muss SG-14-Geschicklichkeitsrettungswurf bestehen sonst 3W10+4 Wucht und umgestoßen"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

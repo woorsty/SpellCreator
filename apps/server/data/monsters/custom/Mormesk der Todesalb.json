@@ -1,0 +1,79 @@
+{
+  "id": "51a64f58-1462-41d2-8f00-e1b9c551a044",
+  "name": "Mormesk der Todesalb",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 45,
+  "maxHp": 45,
+  "tempHp": 0,
+  "armorClass": 13,
+  "movementRate": 0,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Phandalin",
+  "description": "Ein Todesalb ist das körperlose Überbleibsel einer besonders hasserfüllten Seele. Die meisten Todesalben können die, die sie töten, in gespenstische untote Diener verwandeln. Mormesk zieht es vor, dies nicht zu tun, da er die Toten lieber tot lassen möchte.",
+  "strength": 6,
+  "dexterity": 16,
+  "constitution": 16,
+  "intelligence": 12,
+  "wisdom": 14,
+  "charisma": 15,
+  "savingThrowStrength": -2,
+  "savingThrowDexterity": 3,
+  "savingThrowConstitution": 3,
+  "savingThrowIntelligence": 1,
+  "savingThrowWisdom": 2,
+  "savingThrowCharisma": 2,
+  "skills": [],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 12"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [
+    "Blitz",
+    "Feuer",
+    "Kälte",
+    "Schall",
+    "Wucht, Stich und Hieb durch nicht versilberte Waffen"
+  ],
+  "damageImmunities": [
+    "Gift",
+    "Nekrotisch"
+  ],
+  "conditionImmunities": [
+    "Bezaubert",
+    "Festgehalten",
+    "Gelähmt",
+    "Gepackt",
+    "Liegend",
+    "Vergiftet",
+    "Versteinert"
+  ],
+  "languages": [
+    "Gemeinsprache",
+    "Diabolisch"
+  ],
+  "challengeRating": "3",
+  "traits": [
+    {
+      "name": "Empfindlichkeit gegenüber Sonnenlicht",
+      "description": "Solange er sich im hellen Licht befindet, hat er Nachteil bei Angriffswürfen und Wahrnehmungswürfen, die Sicht verwenden"
+    },
+    {
+      "name": "Körperlose Bewegung",
+      "description": "Kann sich durch andere Kreaturen und Gegenstände hindurch bewegen, als seien sie schwieriges Gelände\n1W10 Energie, wenn er seinen Zug in einem Gegenstand beendet"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Lebensentzug",
+      "description": "Nahkampf\n+5 Treffer\n1 Ziel\n3W8+3 Nekrotisch\nZiel muss Konst. Rett. SG-13 schaffen, sonst werden Max-TP um den Schaden verringert\nWenn dadurch die Max-TP auf 0 sinken, stirbt das Ziel\nDie Verringerung hält bis LR"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

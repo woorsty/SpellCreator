@@ -1,0 +1,68 @@
+{
+  "id": "9bf4d323-0967-4ddc-9ec6-d7006a3c05ac",
+  "name": "Pixie",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 1,
+  "maxHp": 1,
+  "tempHp": 0,
+  "armorClass": 15,
+  "movementRate": 10,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Eigene",
+  "strength": 2,
+  "dexterity": 20,
+  "constitution": 8,
+  "intelligence": 10,
+  "wisdom": 14,
+  "charisma": 15,
+  "savingThrowStrength": -4,
+  "savingThrowDexterity": 5,
+  "savingThrowConstitution": -1,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 2,
+  "savingThrowCharisma": 2,
+  "skills": [
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Passive Wahrnehmung 14"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Sylvanisch"
+  ],
+  "challengeRating": "1/4",
+  "traits": [
+    {
+      "name": "Magie Resistent",
+      "description": "Vorteil bei Rettungswürfen gegen Magie"
+    },
+    {
+      "name": "Angeborener Zauberer",
+      "description": "Zauberattribut ist Charisma (SG: 12)\nBenötigt nur Pixiestaub als Material\nImmer: Druidenkunst\n1x Täglich: \"confusion\", Tanzende Lichter, Gutes und Böses entdecken, Gedankenlesen, Magie bannen, Verstricken, Fliegen, \"phantasmal force\" Polymorph, Schlaf"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Super Unsichtbarkeit",
+      "description": "Der Pixie wird unsichtbar, bis seine Konzentration endet, Kleidung und Ausrüstung wird auch unsichtbar"
+    }
+  ],
+  "bonusActions": [],
+  "legendaryActions": [],
+  "mythicActions": []
+}

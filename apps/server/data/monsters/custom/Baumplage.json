@@ -1,0 +1,73 @@
+{
+  "id": "0458282c-6e2b-4903-8c07-9743461c37fa",
+  "name": "Baumplage",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 138,
+  "maxHp": 138,
+  "tempHp": 0,
+  "armorClass": 15,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 23,
+  "dexterity": 10,
+  "constitution": 20,
+  "intelligence": 6,
+  "wisdom": 10,
+  "charisma": 3,
+  "savingThrowStrength": 6,
+  "savingThrowDexterity": 0,
+  "savingThrowConstitution": 5,
+  "savingThrowIntelligence": -2,
+  "savingThrowWisdom": 0,
+  "savingThrowCharisma": -4,
+  "skills": [],
+  "senses": [],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [
+    "Blind",
+    "Taub"
+  ],
+  "languages": [
+    "Versteht Druidisch und Gemein, kann nicht sprehcne"
+  ],
+  "challengeRating": "7",
+  "traits": [
+    {
+      "name": "Balegerungsmonster",
+      "description": "Fügt Objekten und Bauwerken doppelten Schaden zu"
+    },
+    {
+      "name": "Falsches Erscheinungsbild",
+      "description": "Wenn am Anfang des Kampfes bewegungslos: Bei Initiativewurf im Vorteil\nWer nicht gesehen hat, dass Plage sich bewegt, muss SG-18 Nachforschen bestehen, um zu erkennen, dass die Plage belebt ist"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Plage führt Ast-Angriff und Umschlingende-Wurzeln-Angriff durhc"
+    },
+    {
+      "name": "Ast",
+      "description": "Nahkampf (4,5m)\n1 Ziel\n+9 Treffer\n3W6+6 Wucht"
+    },
+    {
+      "name": "Umschlingende Wurzeln",
+      "description": "Nahkampf (4,5m)\n+9 Treffer\nZiel: Kreatur, die noch nicht gepackt wurde\nWird Ziel gepackt (SG-15 Rettungswurf): Zu Beginn jedes Zuges 1W6+6 Wucht\nWurzel hat RK 15 und kann durchtrennt werden, indem sie 6 oder mehr Schaden mit einem Angriff erleidet\nDas verletzt die Plage nicht"
+    }
+  ],
+  "bonusActions": [
+    {
+      "name": "Biss",
+      "description": "Nahkampf\n+9 Treffer\n1 Ziel\n3W8+6 Stich"
+    }
+  ],
+  "legendaryActions": [],
+  "mythicActions": []
+}

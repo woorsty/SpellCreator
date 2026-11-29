@@ -13,6 +13,7 @@ import { WorldMap } from "./feature/world/map/component/MapView";
 import { StartPage } from "./StartPage";
 import { ShowArticle } from "./feature/world/article/pages/ShowArticle";
 import { CombatManager } from "./feature/combat/CombatManager";
+import { PlayerView } from "./feature/combat/player/PlayerView";
 import { AutomationEditor } from "./feature/combat/automation/AutomationEditor";
 import { AutomationListPage } from "./feature/combat/automation/AutomationListPage";
 import { audioClient } from "./feature/combat/audio/AudioService";
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="combat/automations/new" element={<AutomationEditor />} />
         <Route path="combat/automations/:id" element={<AutomationEditor />} />
         <Route path="combat" element={<CombatManager />} />
+        <Route path="play/:combatId" element={<PlayerView />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

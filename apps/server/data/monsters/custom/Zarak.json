@@ -1,0 +1,86 @@
+{
+  "id": "6cdebfb9-f97d-4b82-a4c3-033140ee7dde",
+  "name": "Zarak",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 37,
+  "maxHp": 37,
+  "tempHp": 0,
+  "armorClass": 14,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 13,
+  "dexterity": 16,
+  "constitution": 16,
+  "intelligence": 11,
+  "wisdom": 15,
+  "charisma": 6,
+  "savingThrowStrength": 1,
+  "savingThrowDexterity": 3,
+  "savingThrowConstitution": 3,
+  "savingThrowIntelligence": 0,
+  "savingThrowWisdom": 2,
+  "savingThrowCharisma": -2,
+  "skills": [
+    {
+      "name": "Akrobatik",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Motiv erkennen",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Dunkelsicht 18m",
+    "Passive Wahrnehmung 16"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Gemeinsprache",
+    "Orkisch"
+  ],
+  "traits": [
+    {
+      "name": "Besondere Ausrüstung",
+      "description": "Trank der Unsichtbarkeit"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Führt 2 Dolchangriffe aus"
+    },
+    {
+      "name": "Dolch",
+      "description": "+5 Treffer\n1,5m oder 6/18m\n1 Ziel\n1W4+3 Stich + 2W4 Stich, wenn Ziel Kreatur ist und Zarak min 18 TP hat"
+    },
+    {
+      "name": "Garotte",
+      "description": "+5 Treffer\n1,5m \n1 Humanoide\n2W4+3 Hieb \nUnd Ziel gepackt (SG-11)\nGepacktes Ziel erleidet jedes Mal zum Zugbeginn 2W4+3 Hieb\nZarak kann nur ein Ziel packen und kein Assassinenmarotte wirken"
+    }
+  ],
+  "bonusActions": [
+    {
+      "name": "Assassinenmarotte",
+      "description": "Spurt, Rückzug oder Verstecken"
+    }
+  ],
+  "legendaryActions": [],
+  "mythicActions": []
+}

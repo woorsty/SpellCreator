@@ -1,0 +1,104 @@
+{
+  "id": "dc899da6-11ee-49c8-8571-d30703234621",
+  "name": "Bavlorna Blattenstroh",
+  "type": "npc",
+  "initiative": 0,
+  "initiativeBonus": 0,
+  "hp": 110,
+  "maxHp": 110,
+  "tempHp": 0,
+  "armorClass": 15,
+  "movementRate": 9,
+  "conditions": [],
+  "isDead": false,
+  "isConcentrating": false,
+  "folder": "Hexenlicht",
+  "strength": 22,
+  "dexterity": 11,
+  "constitution": 18,
+  "intelligence": 16,
+  "wisdom": 12,
+  "charisma": 15,
+  "savingThrowStrength": 6,
+  "savingThrowDexterity": 0,
+  "savingThrowConstitution": 4,
+  "savingThrowIntelligence": 3,
+  "savingThrowWisdom": 1,
+  "savingThrowCharisma": 2,
+  "skills": [
+    {
+      "name": "Arkane Kunde",
+      "bonus": 0
+    },
+    {
+      "name": "Heimlichkeit",
+      "bonus": 0
+    },
+    {
+      "name": "Täuschen",
+      "bonus": 0
+    },
+    {
+      "name": "Wahrnehmung",
+      "bonus": 0
+    }
+  ],
+  "senses": [
+    "Passive Wahrnehmung 14",
+    "Wahrer Blick 18m"
+  ],
+  "damageVulnerabilities": [],
+  "damageResistances": [],
+  "damageImmunities": [],
+  "conditionImmunities": [],
+  "languages": [
+    "Elfisch",
+    "Gemeinsprache",
+    "Sylvanisch"
+  ],
+  "challengeRating": "7",
+  "traits": [
+    {
+      "name": "Allergie auf Gegenuhrzeigersinn",
+      "description": "Wenn Kreatur innerhalb von 3m mindestens 3m Bewegungsrate verbraucht, um gegen Uhrzeigersinn in Kreis zu laufen, bekommt sie einen Niesanfall und kann bis zum Ende ihres nächsten Zugs keine Zauber wirken. Außerdem speit sie jede KReatur aus, die sie verschluckt hat. Ausgespienen Kraturen landen liegend an einer freien Stelle innerhalb von 1,5m von ihr"
+    },
+    {
+      "name": "Amphibisch",
+      "description": "Kann Luft und Wasser atmen"
+    },
+    {
+      "name": "Gabe der Unsterblichkeit",
+      "description": "Immun gegen alle Effekte, die sie altern lassen und kann nicht an Altersschwäche sterben"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Mehrfachangriff",
+      "description": "Führt Bissangriff und Dörrstrahl aus"
+    },
+    {
+      "name": "Biss",
+      "description": "+9 Treffer\n1,5m Reichweite\n1 Ziel\n2W6+6 Stich\nZiel wird gepackt (SG-16 Rettungswurf), wenn das Ziel max. mittelgroß ist.\nBis das Ziel sich befreit hat, ist es festgesetzt und Bavlorna kann ihren Bissangriff bei keinem anderen Ziel ausführen"
+    },
+    {
+      "name": "Dörrstrahl",
+      "description": "+6 Treffer\n18m Reichweite\n1 Ziel\n4W6+3 nekrotisch"
+    },
+    {
+      "name": "Lorlinge erzeugen (5-6 Aufladungen)",
+      "description": "Erzeugt max. 2 30cm große Lorlinge. Jeder erscheint innerhalb von 1,5m und ist unmittelbar nach ihr dran\nBleiben 1h bestehen, oder bis Bavlorna stirbt oder sie entlässt\nMaximal 8 Lorlinge"
+    },
+    {
+      "name": "Zauberwirken",
+      "description": "Kann folgende Zauber ohne Materialien und nutzt Intelligenz (Zauber Rettungswurf-SG 14):\n\nBeliebig oft: Magie entdecken\n2x täglich: Fluch brechen, Nahrung und Wasser erschaffen, Verwandlung\n1x täglich: Ebenenwechsel (nur auf sich selbst)\n"
+    }
+  ],
+  "bonusActions": [
+    {
+      "name": "Verschlucken",
+      "description": "Verschlingt höchstens kleine Kreatur, die sie gepackt hält und dadurch nicht mehr gepackt ist, sondern blind, festgesetzt, hat vollständige Deckung gegen Angriffe von außen und erleidet bei Zugbeginn 3W6 Säureschaden\nWenn Kreatur ein Lorling ist, erhält Bavlorna sämtliche Erinnerungen beim tot\n\nMaximal 1 Kreatur verschlingen\nWenn tot, kann sich befreien"
+    }
+  ],
+  "legendaryActions": [],
+  "mythicActions": []
+}

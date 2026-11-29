@@ -179,6 +179,7 @@ export function MonsterManager({ open, onClose }: MonsterManagerProps) {
               items={filteredMonsters}
               getFolder={getMonsterFolder}
               getId={(m) => m.id}
+              pinToBottom={IMPORTED_FOLDER}
               renderItem={(monster) => {
                 const displayName = getMonsterName(monster);
                 const imported = isImported(monster);

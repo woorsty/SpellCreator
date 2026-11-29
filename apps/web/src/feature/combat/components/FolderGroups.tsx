@@ -8,6 +8,7 @@ export type FolderGroupsProps<T> = {
   getId: (item: T) => string;
   renderItem: (item: T) => React.ReactNode;
   emptyLabel?: React.ReactNode;
+  pinToBottom?: string;
 };
 
 /**
@@ -20,6 +21,7 @@ export function FolderGroups<T>({
   getId,
   renderItem,
   emptyLabel,
+  pinToBottom,
 }: FolderGroupsProps<T>) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -29,8 +31,14 @@ export function FolderGroups<T>({
       const key = getFolder(item) || "";
       (map.get(key) ?? map.set(key, []).get(key)!).push(item);
     }
-    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [items, getFolder]);
+    const entries = [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+    if (pinToBottom) {
+      const pinned = entries.filter(([folder]) => folder === pinToBottom);
+      const rest = entries.filter(([folder]) => folder !== pinToBottom);
+      return [...rest, ...pinned];
+    }
+    return entries;
+  }, [items, getFolder, pinToBottom]);
 
   const toggle = (key: string) => {
     setCollapsed((prev) => {
