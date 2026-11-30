@@ -85,6 +85,32 @@ const [savePlayers, setSavePlayers] = useState(false);
       setNewInitValues(values);
     }
   }, [pendingInitiative]);
+
+  const [leftWidth, setLeftWidth] = useState(448);
+  const [rightWidth, setRightWidth] = useState(320);
+
+  const startResize = (
+    e: React.MouseEvent,
+    side: "left" | "right",
+  ) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = side === "left" ? leftWidth : rightWidth;
+    const onMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - startX;
+      if (side === "left") {
+        setLeftWidth(Math.min(800, Math.max(300, startWidth + dx)));
+      } else {
+        setRightWidth(Math.min(600, Math.max(240, startWidth - dx)));
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
   const [showInitDialog, setShowInitDialog] = useState(false);
   const [initValues, setInitValues] = useState<Record<string, number>>({});
 
@@ -246,7 +272,10 @@ const [savePlayers, setSavePlayers] = useState(false);
 
       <div className="flex flex-1 min-h-0">
         {/* Left: tabs */}
-        <div className="w-[28rem] shrink-0 border-r border-border flex flex-col">
+        <div
+          className="shrink-0 border-r border-border flex flex-col"
+          style={{ width: leftWidth }}
+        >
           <div className="flex border-b border-border">
             {(["creatures", "players", "encounters"] as const).map((t) => (
               <button
@@ -371,6 +400,12 @@ const [savePlayers, setSavePlayers] = useState(false);
         </div>
 
         {/* Center: Initiative list */}
+        <div
+          className="w-1 shrink-0 cursor-col-resize bg-border hover:bg-primary transition-colors"
+          onMouseDown={(e) => startResize(e, "left")}
+          role="separator"
+          aria-orientation="vertical"
+        />
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           <div className="flex gap-2 mb-2">
             <Button
@@ -427,7 +462,16 @@ const [savePlayers, setSavePlayers] = useState(false);
         </div>
 
         {/* Right: Details */}
-        <div className="w-80 shrink-0 border-l border-border p-3 overflow-y-auto">
+        <div
+          className="w-1 shrink-0 cursor-col-resize bg-border hover:bg-primary transition-colors"
+          onMouseDown={(e) => startResize(e, "right")}
+          role="separator"
+          aria-orientation="vertical"
+        />
+        <div
+          className="shrink-0 border-l border-border p-3 overflow-y-auto"
+          style={{ width: rightWidth }}
+        >
           <h3 className="font-serif font-semibold text-text mb-2">Details</h3>
           {selected ? (
             <div className="text-sm space-y-2">
