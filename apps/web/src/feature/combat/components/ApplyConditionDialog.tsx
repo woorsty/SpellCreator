@@ -103,6 +103,7 @@ export function ApplyConditionDialog({
   const [description, setDescription] = useState("");
   const [rounds, setRounds] = useState("");
   const [concentration, setConcentration] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [error, setError] = useState("");
 
   const selectPreset = (preset: (typeof presets)[number]) => {
@@ -110,6 +111,7 @@ export function ApplyConditionDialog({
     setDescription(preset.description);
     setRounds("");
     setConcentration(!!preset.concentration);
+    setHidden(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -137,6 +139,7 @@ export function ApplyConditionDialog({
       description: description,
       rounds: roundsValue,
       concentration,
+      hidden,
     };
 
     applyCondition(combatantId, condition);
@@ -212,6 +215,20 @@ export function ApplyConditionDialog({
               <span className="text-sm text-text">Konzentration</span>
             </label>
           </div>
+        </div>
+
+        <div className="flex items-end">
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={hidden}
+              onChange={(e) => setHidden(e.target.checked)}
+              className="rounded text-primary bg-surface border border-border focus:ring-primary"
+            />
+            <span className="text-sm text-text">
+              Für Spieler versteckt
+            </span>
+          </label>
         </div>
 
         {error && <p className="text-sm text-danger">{error}</p>}

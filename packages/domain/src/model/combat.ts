@@ -11,6 +11,7 @@ export interface Condition {
   expiresAtRound?: number;
   expiresAtTurn?: string; // combatant id
   concentration?: boolean;
+  hidden?: boolean; // für Spieler unsichtbar
 }
 
 export interface Combatant {
@@ -38,6 +39,7 @@ export interface Combatant {
   owner?: string; // player name for multiplayer
   initiativeRoll?: number; // raw d20 roll
   turnOrder: number;
+  hidden?: boolean; // für Spieler unsichtbar
   // Attribute
   strength?: number;
   dexterity?: number;

@@ -46,6 +46,10 @@ export function CombatView({ combat }: { combat: CombatState }) {
     fetchEncounters,
     saveEncounter,
     importBundle,
+    reorderInitiative,
+    pendingInitiative,
+    submitInitiative,
+    cancelInitiative,
   } = useCombatStore();
 
   const sorted = [...(combat.combatants ?? [])].sort(
@@ -61,6 +65,26 @@ const [saveFolder, setSaveFolder] = useState("");
 const [savePlayers, setSavePlayers] = useState(false);
   const importInputRef = React.useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [newInitValues, setNewInitValues] = useState<
+    Record<string, { initiative: number; hidden: boolean }>
+  >({});
+
+  React.useEffect(() => {
+    if (pendingInitiative && pendingInitiative.length > 0) {
+      const values: Record<string, { initiative: number; hidden: boolean }> = {};
+      for (const cid of pendingInitiative) {
+        const combatant = combat.combatants.find((c) => c.id === cid);
+        const roll = Math.floor(Math.random() * 20) + 1;
+        values[cid] = {
+          initiative: roll + (combatant?.initiativeBonus ?? 0),
+          hidden: !!combatant?.hidden,
+        };
+      }
+      setNewInitValues(values);
+    }
+  }, [pendingInitiative]);
   const [showInitDialog, setShowInitDialog] = useState(false);
   const [initValues, setInitValues] = useState<Record<string, number>>({});
 
@@ -113,6 +137,17 @@ const [savePlayers, setSavePlayers] = useState(false);
 
   const handleApplyCondition = (combatantId: string) => {
     setShowConditionDialog({ open: true, combatantId });
+  };
+
+  const handleDrop = async (toIndex: number) => {
+    const from = dragIndex;
+    setDragIndex(null);
+    setOverIndex(null);
+    if (from === null || from === toIndex) return;
+    const ids = sorted.map((c) => c.id);
+    const [moved] = ids.splice(from, 1);
+    ids.splice(toIndex, 0, moved);
+    await reorderInitiative(ids);
   };
 
   const handleImportFile = async (
@@ -361,11 +396,26 @@ const [savePlayers, setSavePlayers] = useState(false);
               Keine Kreaturen im Kampf.
             </div>
           )}
-          {sorted.map((c) => (
+          {sorted.map((c, index) => (
             <div
               key={c.id}
               onClick={() => setSelectedId(c.id)}
-              className="cursor-pointer"
+              draggable
+              onDragStart={() => setDragIndex(index)}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOverIndex(index);
+              }}
+              onDrop={() => handleDrop(index)}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setOverIndex(null);
+              }}
+              className={`cursor-pointer ${
+                overIndex === index && dragIndex !== index
+                  ? "ring-2 ring-primary rounded-xl"
+                  : ""
+              } ${dragIndex === index ? "opacity-50" : ""}`}
             >
               <CombatantCard
                 combatant={c}
@@ -526,6 +576,76 @@ const [savePlayers, setSavePlayers] = useState(false);
               </Button>
               <Button
                 onClick={() => setShowInitDialog(false)}
+                variant="secondary"
+                size="sm"
+              >
+                Abbrechen
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {pendingInitiative && pendingInitiative.length > 0 && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => cancelInitiative()}
+        >
+          <div
+            className="bg-surface p-4 rounded w-96 max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-bold mb-3">Initiative für neue Kreatur(en)</h3>
+            {pendingInitiative.map((cid) => {
+              const combatant = combat.combatants.find((c) => c.id === cid);
+              const value = newInitValues[cid] ?? {
+                initiative: 0,
+                hidden: false,
+              };
+              return (
+                <div key={cid} className="flex items-center gap-2 mb-2">
+                  <span className="flex-1 text-sm">
+                    {combatant?.name ?? cid}
+                  </span>
+                  <Input
+                    type="number"
+                    value={value.initiative}
+                    onChange={(e) =>
+                      setNewInitValues((v) => ({
+                        ...v,
+                        [cid]: {
+                          ...value,
+                          initiative: Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-24"
+                  />
+                  <label className="flex items-center gap-1 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={!value.hidden}
+                      onChange={(e) =>
+                        setNewInitValues((v) => ({
+                          ...v,
+                          [cid]: {
+                            ...value,
+                            hidden: !e.target.checked,
+                          },
+                        }))
+                      }
+                      className="rounded text-primary bg-surface border border-border focus:ring-primary"
+                    />
+                    <span className="text-xs text-text">sichtbar</span>
+                  </label>
+                </div>
+              );
+            })}
+            <div className="flex gap-2 mt-3">
+              <Button onClick={() => submitInitiative(newInitValues)} size="sm">
+                Übernehmen
+              </Button>
+              <Button
+                onClick={() => cancelInitiative()}
                 variant="secondary"
                 size="sm"
               >

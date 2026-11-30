@@ -10,6 +10,8 @@ vi.mock("../../api/combat-api", () => ({
     addCombatant: vi.fn(),
     startCombat: vi.fn(),
     pauseCombat: vi.fn(),
+    updateCombatant: vi.fn(),
+    removeCombatant: vi.fn(),
   },
 }));
 vi.mock("../../api/creature-api", () => ({ CreatureApi: { listCreatures: vi.fn() } }));
@@ -166,5 +168,105 @@ describe("combatStore initCombat recovery", () => {
 
     expect(CombatApi.createCombat).toHaveBeenCalledWith("Aktueller Kampf");
     expect(useCombatStore.getState().currentCombat).toEqual(combat);
+  });
+});
+
+describe("combatStore reorderInitiative", () => {
+  function combatant(id: string, initiative: number, turnOrder: number) {
+    return {
+      id,
+      name: id,
+      type: "npc" as const,
+      initiative,
+      initiativeBonus: 0,
+      hp: 10,
+      maxHp: 10,
+      tempHp: 0,
+      armorClass: 12,
+      conditions: [],
+      isDead: false,
+      isConcentrating: false,
+      senses: [],
+      turnOrder,
+    };
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it("should_reassign_initiative_values_when_reordered", async () => {
+    const combat = makeCombat({
+      combatants: [
+        combatant("a", 20, 3),
+        combatant("b", 15, 2),
+        combatant("c", 10, 1),
+      ],
+    });
+    useCombatStore.setState({ currentCombat: combat as any });
+    vi.mocked(CombatApi.updateCombatant).mockResolvedValue(combat);
+    vi.mocked(CombatApi.getCombat).mockResolvedValue(combat);
+
+    // Reverse the order: c, b, a
+    await useCombatStore.getState().reorderInitiative(["c", "b", "a"]);
+
+    expect(CombatApi.updateCombatant).toHaveBeenCalledWith(
+      combat.id,
+      "c",
+      expect.objectContaining({ initiative: 20, turnOrder: 3 }),
+    );
+    expect(CombatApi.updateCombatant).toHaveBeenCalledWith(
+      combat.id,
+      "a",
+      expect.objectContaining({ initiative: 10, turnOrder: 1 }),
+    );
+  });
+});
+
+describe("combatStore initiative prompt", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it("should_set_pendingInitiative_when_adding_to_active_combat", async () => {
+    const combat = makeCombat({ status: "active" });
+    useCombatStore.setState({ currentCombat: combat as any, pendingInitiative: null });
+    vi.mocked(CombatApi.addCombatant).mockResolvedValue(combat);
+
+    await useCombatStore.getState().addCombatant({
+      id: "new-1",
+      name: "Goblin",
+    } as any);
+
+    expect(useCombatStore.getState().pendingInitiative).toEqual(["new-1"]);
+  });
+
+  it("should_not_set_pendingInitiative_when_combat_preparing", async () => {
+    const combat = makeCombat({ status: "preparing" });
+    useCombatStore.setState({ currentCombat: combat as any, pendingInitiative: null });
+    vi.mocked(CombatApi.addCombatant).mockResolvedValue(combat);
+
+    await useCombatStore.getState().addCombatant({
+      id: "new-1",
+      name: "Goblin",
+    } as any);
+
+    expect(useCombatStore.getState().pendingInitiative).toBeNull();
+  });
+
+  it("should_remove_added_combatants_when_cancelled", async () => {
+    const combat = makeCombat({ status: "active" });
+    useCombatStore.setState({
+      currentCombat: combat as any,
+      pendingInitiative: ["new-1"],
+    });
+    vi.mocked(CombatApi.removeCombatant).mockResolvedValue(undefined);
+
+    await useCombatStore.getState().cancelInitiative();
+
+    expect(CombatApi.removeCombatant).toHaveBeenCalledWith(combat.id, "new-1");
+    expect(useCombatStore.getState().pendingInitiative).toBeNull();
   });
 });

@@ -51,10 +51,11 @@ export function PlayerView() {
     );
   }
 
-  const sorted = [...(combat.combatants ?? [])].sort(
+  const allSorted = [...(combat.combatants ?? [])].sort(
     (a, b) => b.initiative - a.initiative || b.turnOrder - a.turnOrder,
   );
-  const active = sorted[combat.currentTurnIndex ?? 0];
+  const active = allSorted[combat.currentTurnIndex ?? 0];
+  const sorted = allSorted.filter((c) => !c.hidden);
 
   const statusConfig: Record<string, { label: string; color: string }> = {
     preparing: { label: "Vorbereitung", color: "text-primary" },

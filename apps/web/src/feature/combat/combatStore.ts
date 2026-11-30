@@ -31,6 +31,8 @@ type CombatStore = {
   encountersLoading: boolean;
   encountersError: string | null;
 
+  pendingInitiative: string[] | null;
+
   fetchCreatures: () => Promise<void>;
   initCombat: () => Promise<void>;
 
@@ -50,11 +52,16 @@ type CombatStore = {
   removeCombatant: (combatantId: string) => Promise<void>;
   updateCombatant: (
     combatantId: string,
-    patch: Partial<Omit<Combatant, "id" | "turnOrder">>,
+    patch: Partial<Omit<Combatant, "id">>,
   ) => Promise<void>;
   changeHp: (combatantId: string, change: number, source?: string) => Promise<void>;
   setTempHp: (combatantId: string, tempHp: number) => Promise<void>;
   setInitiative: (combatantId: string, initiative: number) => Promise<void>;
+  reorderInitiative: (orderedIds: string[]) => Promise<void>;
+  submitInitiative: (
+    values: Record<string, { initiative: number; hidden: boolean }>,
+  ) => Promise<void>;
+  cancelInitiative: () => Promise<void>;
   applyCondition: (combatantId: string, condition: Condition) => Promise<void>;
   removeCondition: (combatantId: string, conditionId: string) => Promise<void>;
 
@@ -96,6 +103,8 @@ export const useCombatStore = create<CombatStore>()(
   encounters: [],
   encountersLoading: false,
   encountersError: null,
+
+  pendingInitiative: null,
 
   conditionAppliedAt: {},
 
@@ -236,7 +245,11 @@ export const useCombatStore = create<CombatStore>()(
     if (!id) return;
     try {
       const combat = await CombatApi.addCombatant(id, monster);
-      set({ currentCombat: combat });
+      set({
+        currentCombat: combat,
+        pendingInitiative:
+          combat.status === "active" ? [monster.id] : get().pendingInitiative,
+      });
     } catch (err) {
       set({ error: (err as Error).message });
     }
@@ -366,7 +379,11 @@ export const useCombatStore = create<CombatStore>()(
     if (!id) return;
     try {
       const combat = await CombatApi.addCombatant(id, combatant);
-      set({ currentCombat: combat });
+      set({
+        currentCombat: combat,
+        pendingInitiative:
+          combat.status === "active" ? [combatant.id] : get().pendingInitiative,
+      });
     } catch (err) {
       set({ error: (err as Error).message });
     }
@@ -376,9 +393,13 @@ export const useCombatStore = create<CombatStore>()(
     const id = get().currentCombat?.id;
     if (!id) return;
     try {
+      let combat = get().currentCombat;
       for (const combatant of combatants) {
-        const combat = await CombatApi.addCombatant(id, combatant);
+        combat = await CombatApi.addCombatant(id, combatant);
         set({ currentCombat: combat });
+      }
+      if (combat && combat.status === "active") {
+        set({ pendingInitiative: combatants.map((c) => c.id) });
       }
     } catch (err) {
       set({ error: (err as Error).message });
@@ -404,13 +425,49 @@ export const useCombatStore = create<CombatStore>()(
       set({ error: (err as Error).message });
     }
   },
-
   updateCombatant: async (combatantId, patch) => {
     const id = get().currentCombat?.id;
     if (!id) return;
+
     try {
       const combat = await CombatApi.updateCombatant(id, combatantId, patch);
       set({ currentCombat: combat });
+    } catch (err) {
+      set({ error: (err as Error).message });
+    }
+  },
+
+  reorderInitiative: async (orderedIds) => {
+    const combat = get().currentCombat;
+    if (!combat || combat.combatants.length === 0) return;
+
+    const byId = new Map(combat.combatants.map((c) => [c.id, c]));
+    // Preserve the existing initiative values (highest first) and reassign
+    // them to the new order so the sort reflects the drag-and-drop result.
+    const initiativeValues = combat.combatants
+      .map((c) => c.initiative)
+      .sort((a, b) => b - a);
+    const ordered = orderedIds
+      .map((id) => byId.get(id))
+      .filter((c): c is Combatant => !!c);
+
+    try {
+      for (let i = 0; i < ordered.length; i++) {
+        const combatant = ordered[i];
+        const newInitiative = initiativeValues[i] ?? combatant.initiative;
+        const newTurnOrder = ordered.length - i;
+        if (
+          combatant.initiative !== newInitiative ||
+          combatant.turnOrder !== newTurnOrder
+        ) {
+          await CombatApi.updateCombatant(combat.id, combatant.id, {
+            initiative: newInitiative,
+            turnOrder: newTurnOrder,
+          });
+        }
+      }
+      const updated = await CombatApi.getCombat(combat.id);
+      set({ currentCombat: updated });
     } catch (err) {
       set({ error: (err as Error).message });
     }
@@ -446,6 +503,47 @@ export const useCombatStore = create<CombatStore>()(
       set({ currentCombat: combat });
     } catch (err) {
       set({ error: (err as Error).message });
+    }
+  },
+
+  submitInitiative: async (values) => {
+    const id = get().currentCombat?.id;
+    if (!id) return;
+    try {
+      let combat = get().currentCombat;
+      for (const [combatantId, value] of Object.entries(values)) {
+        combat = await CombatApi.setInitiative(id, combatantId, value.initiative);
+        combat = await CombatApi.updateCombatant(id, combatantId, {
+          hidden: value.hidden,
+        });
+      }
+      set({ currentCombat: combat, pendingInitiative: null });
+    } catch (err) {
+      set({ error: (err as Error).message });
+    }
+  },
+
+  cancelInitiative: async () => {
+    const ids = get().pendingInitiative;
+    if (!ids || ids.length === 0) return;
+    const id = get().currentCombat?.id;
+    try {
+      for (const combatantId of ids) {
+        if (id) await CombatApi.removeCombatant(id, combatantId);
+      }
+      set((state) => ({
+        currentCombat: state.currentCombat
+          ? {
+              ...state.currentCombat,
+              combatants: state.currentCombat.combatants.filter(
+                (c) => !ids.includes(c.id),
+              ),
+            }
+          : null,
+        pendingInitiative: null,
+      }));
+    } catch (err) {
+      set({ error: (err as Error).message, pendingInitiative: null });
     }
   },
 

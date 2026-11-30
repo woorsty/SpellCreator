@@ -57,13 +57,25 @@ export function CombatantCard({
   const handleDamage = (amt: number) => changeHp(combatant.id, -amt);
   const handleHeal = (amt: number) => changeHp(combatant.id, amt);
 
+  const toggleHidden = () =>
+    updateCombatant(combatant.id, { hidden: !combatant.hidden } as any);
+
+  const toggleConditionHidden = (conditionId: string) => {
+    const conditions = combatant.conditions.map((c) =>
+      c.id === conditionId ? { ...c, hidden: !c.hidden } : c,
+    );
+    updateCombatant(combatant.id, { conditions } as any);
+  };
+
   return (
     <div
       className={`rounded-xl border p-4 flex items-center gap-4 transition-all duration-300 ${
         isActive
           ? "bg-surface-2 border-primary ring-1 ring-primary shadow-[0_0_20px_rgba(139,92,246,0.25)] animate-glow"
           : "bg-surface border-border hover:border-border-focus/50 hover:shadow-dnd"
-      } ${isDead ? "border-danger/50" : ""}`}
+      } ${isDead ? "border-danger/50" : ""} ${
+        combatant.hidden ? "opacity-60" : ""
+      }`}
     >
       {/* Initiative Number Badge */}
       <div
@@ -175,6 +187,7 @@ export function CombatantCard({
               key={c.id}
               condition={c}
               onRemove={() => removeCondition(combatant.id, c.id)}
+              onToggleHidden={() => toggleConditionHidden(c.id)}
             />
           ))}
         </div>
@@ -220,14 +233,49 @@ export function CombatantCard({
           </div>
         </div>
 
-        <button
-          onClick={() => setShowConditionDialog(true)}
-          className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
-          title="Zustand hinzufügen"
-          aria-label="Zustand hinzufügen"
-        >
-          ⚡
-        </button>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            onClick={() => setShowConditionDialog(true)}
+            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            title="Zustand hinzufügen"
+            aria-label="Zustand hinzufügen"
+          >
+            ⚡
+          </button>
+          <button
+            onClick={() => {
+              setNameDraft(combatant.name);
+              setEditingName(true);
+            }}
+            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            title="Umbenennen"
+            aria-label="Kreatur umbenennen"
+          >
+            ✏️
+          </button>
+          <button
+            onClick={toggleHidden}
+            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            title={
+              combatant.hidden
+                ? "Für Spieler sichtbar machen"
+                : "Für Spieler verstecken"
+            }
+            aria-label={
+              combatant.hidden ? "Kreatur sichtbar machen" : "Kreatur verstecken"
+            }
+          >
+            {combatant.hidden ? "🚫" : "👁️"}
+          </button>
+          <button
+            onClick={() => removeCombatant(combatant.id)}
+            className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            title="Entfernen"
+            aria-label="Kreatur entfernen"
+          >
+            🗑️
+          </button>
+        </div>
         {showConditionDialog && (
           <ApplyConditionDialog
             open={showConditionDialog}
@@ -235,25 +283,6 @@ export function CombatantCard({
             combatantId={combatant.id}
           />
         )}
-        <button
-          onClick={() => {
-            setNameDraft(combatant.name);
-            setEditingName(true);
-          }}
-            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
-            title="Umbenennen"
-            aria-label="Kreatur umbenennen"
-          >
-            ✏️
-          </button>
-        <button
-          onClick={() => removeCombatant(combatant.id)}
-          className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
-          title="Entfernen"
-          aria-label="Kreatur entfernen"
-        >
-          🗑️
-        </button>
       </div>
     </div>
   );

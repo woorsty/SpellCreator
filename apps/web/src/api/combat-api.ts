@@ -85,7 +85,7 @@ export const CombatApi = {
   async updateCombatant(
     combatId: string,
     combatantId: string,
-    patch: Partial<Omit<Combatant, "id" | "turnOrder">>,
+    patch: Partial<Omit<Combatant, "id">>,
   ): Promise<CombatState> {
     return json<CombatState>(
       await fetch(`${COMBAT_BASE}/${combatId}/combatants/${combatantId}`, {

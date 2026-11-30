@@ -5,9 +5,14 @@ import { useCombatStore } from "../combatStore";
 type ConditionBadgeProps = {
   condition: Condition;
   onRemove: () => void;
+  onToggleHidden?: () => void;
 };
 
-export function ConditionBadge({ condition, onRemove }: ConditionBadgeProps) {
+export function ConditionBadge({
+  condition,
+  onRemove,
+  onToggleHidden,
+}: ConditionBadgeProps) {
   const currentRound = useCombatStore((s) => s.currentCombat?.round ?? 1);
   const conditionAppliedAt = useCombatStore((s) => s.conditionAppliedAt);
   const isConcentration = condition.concentration;
@@ -51,6 +56,27 @@ export function ConditionBadge({ condition, onRemove }: ConditionBadgeProps) {
     >
       {condition.name}
       {counter}
+      {onToggleHidden && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleHidden();
+          }}
+          className="ml-1 p-0 text-gray-400 hover:text-primary hover:bg-primary/20 rounded"
+          aria-label={
+            condition.hidden
+              ? "Zustand für Spieler sichtbar machen"
+              : "Zustand für Spieler verstecken"
+          }
+          title={
+            condition.hidden
+              ? "Für Spieler sichtbar"
+              : "Für Spieler versteckt"
+          }
+        >
+          {condition.hidden ? "🚫" : "👁️"}
+        </button>
+      )}
       <button
         onClick={(e) => {
           e.stopPropagation();
