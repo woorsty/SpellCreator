@@ -12,6 +12,7 @@ import { characterSheetToCombatant } from "../utils/creatureToCombatant";
 import { exportEncounter, exportEncounters } from "../utils/export";
 import { parseImprovedInitiative } from "../utils/improvedInitiativeImport";
 import { FolderGroups } from "./FolderGroups";
+import { DamageDialog } from "./DamageDialog";
 import { Card } from "../../../component/ui/Card";
 import { Badge } from "../../../component/ui/Badge";
 import { Dialog } from "../../../component/ui/Dialog";
@@ -27,11 +28,11 @@ export function CombatView({ combat }: { combat: CombatState }) {
   const {
     nextTurn,
     previousTurn,
-    skipTurn,
     startCombat,
     pauseCombat,
     resumeCombat,
     setInitiative,
+    changeHp,
 
     addCombatant,
     addCombatants,
@@ -65,6 +66,8 @@ const [saveFolder, setSaveFolder] = useState("");
 const [savePlayers, setSavePlayers] = useState(false);
   const importInputRef = React.useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showDamage, setShowDamage] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [newInitValues, setNewInitValues] = useState<
@@ -176,6 +179,89 @@ const [savePlayers, setSavePlayers] = useState(false);
     await reorderInitiative(ids);
   };
 
+  React.useEffect(() => {
+    const anyDialogOpen =
+      showInitDialog ||
+      showAddForm ||
+      showConditionDialog.open ||
+      showSaveEncounter ||
+      showCreaturesList ||
+      showDamage ||
+      !!pendingInitiative;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "Escape") {
+        setShowShortcuts(false);
+        return;
+      }
+      if (anyDialogOpen) return;
+      if (e.key === "?") {
+        setShowShortcuts((v) => !v);
+        return;
+      }
+
+      switch (e.code) {
+        case "ArrowRight":
+        case "Space":
+          if (combat.status === "active") {
+            e.preventDefault();
+            void nextTurn();
+          }
+          break;
+        case "ArrowLeft":
+          if (combat.status === "active") {
+            e.preventDefault();
+            void previousTurn();
+          }
+          break;
+        case "Enter":
+          if (combat.status === "preparing") openStartDialog();
+          break;
+        case "KeyP":
+          if (combat.status === "active") void pauseCombat();
+          else if (combat.status === "paused") void resumeCombat();
+          break;
+        case "KeyD":
+          if (combat.combatants.length > 0) setShowDamage(true);
+          break;
+        case "Minus":
+        case "NumpadSubtract":
+          if (active) void changeHp(active.id, e.shiftKey ? -5 : -1);
+          break;
+        case "Equal":
+        case "NumpadAdd":
+          if (active) void changeHp(active.id, e.shiftKey ? 5 : 1);
+          break;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    combat.status,
+    nextTurn,
+    previousTurn,
+    pauseCombat,
+    resumeCombat,
+    changeHp,
+    active?.id,
+    showInitDialog,
+    showAddForm,
+    showConditionDialog.open,
+    showSaveEncounter,
+    showCreaturesList,
+    showDamage,
+    pendingInitiative,
+  ]);
+
   const handleImportFile = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -236,6 +322,62 @@ const [savePlayers, setSavePlayers] = useState(false);
             <span className="text-xs text-text-muted">DM-Ansicht</span>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              onClick={() => setShowDamage(true)}
+              variant="secondary"
+              size="sm"
+              disabled={combat.combatants.length === 0}
+            >
+              Schaden
+            </Button>
+            <div className="relative">
+              <Button
+                onClick={() => setShowShortcuts((v) => !v)}
+                variant="secondary"
+                size="sm"
+                title="Shortcuts (?)"
+                aria-label="Shortcuts anzeigen"
+              >
+                ?
+              </Button>
+              {showShortcuts && (
+                <div className="absolute right-0 mt-1 z-50 w-64 bg-surface border border-border rounded-lg shadow-lg p-3 text-xs space-y-1">
+                  <div className="font-semibold text-text mb-1">Shortcuts</div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Nächster Zug</span>
+                    <span>→ / Leertaste</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Vorheriger Zug</span>
+                    <span>←</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Kampf starten</span>
+                    <span>Enter</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Pause / Fortsetzen</span>
+                    <span>P</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Schaden-Dialog</span>
+                    <span>D</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">1 Schaden</span>
+                    <span>− (Umschalt: 5)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">1 Heilung</span>
+                    <span>+ (Umschalt: 5)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Diese Übersicht</span>
+                    <span>?</span>
+                  </div>
+                </div>
+              )}
+            </div>
             <Button
               onClick={async () => {
                 const url = `${window.location.origin}/play/${combat.id}`;
@@ -699,6 +841,13 @@ const [savePlayers, setSavePlayers] = useState(false);
           </div>
         </div>
       )}
+      <DamageDialog
+        open={showDamage}
+        onClose={() => setShowDamage(false)}
+        combatants={combat.combatants}
+        defaultTargetId={selected?.id}
+        onApply={(targetId, delta) => changeHp(targetId, delta)}
+      />
       {showAddForm && (
         <AddCombatantForm
           open

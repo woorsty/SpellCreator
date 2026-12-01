@@ -12,6 +12,7 @@ import { Button } from "../../../component/ui/Button";
 import { Card } from "../../../component/ui/Card";
 import { Label } from "../../../component/ui/Label";
 import { MonsterApi } from "../../../api/monster-api";
+import { useCombatStore } from "../combatStore";
 
 type AddCombatantFormProps = {
   onAdd: (combatant: Omit<Combatant, "turnOrder">) => void;
@@ -508,6 +509,15 @@ export function AddCombatantForm({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  const monsters = useCombatStore((s) => s.monsters);
+  const folderOptions = React.useMemo(() => {
+    const set = new Set<string>(["Eigene", "Standard"]);
+    for (const m of monsters) {
+      if (m.folder) set.add(m.folder);
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [monsters]);
+
   // Stable per-field handler references so React.memo fields don't re-render
   // when the parent re-renders. No .bind() calls – those create new functions.
   const fieldHandlers = useRef<Map<string, (value: unknown) => void>>(
@@ -732,12 +742,18 @@ export function AddCombatantForm({
               />
             </div>
             <div className="space-y-1">
-              <TextField
-                label="Ordner"
+              <Label>Ordner</Label>
+              <Input
                 value={String(form.folder ?? "")}
-                onChange={getFieldHandler("folder")}
+                onChange={(e) => getFieldHandler("folder")(e.target.value)}
                 placeholder="z. B. Eigene"
+                list="combatant-folder-options"
               />
+              <datalist id="combatant-folder-options">
+                {folderOptions.map((folder) => (
+                  <option key={folder} value={folder} />
+                ))}
+              </datalist>
             </div>
           </div>
 

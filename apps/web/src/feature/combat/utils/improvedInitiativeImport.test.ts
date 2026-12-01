@@ -28,14 +28,14 @@ describe("parseImprovedInitiative", () => {
     expect(result.encounters).toHaveLength(0);
   });
 
-  it("should_map_creatures_to_custom_monsters_with_folder", () => {
+  it("should_map_creatures_to_custom_monsters_with_path_folder", () => {
     const root = { "Creatures.abc": statBlock() };
     const result = parseImprovedInitiative(root);
     expect(result.monsters).toHaveLength(1);
     const monster = result.monsters[0];
     expect(monster.name).toBe("Bullywug");
     expect(monster.source).toBe("custom");
-    expect(monster.folder).toBe("Importiert");
+    expect(monster.folder).toBe("Hexenlicht");
     expect(monster.maxHp).toBe(11);
     expect(monster.armorClass).toBe(15);
     expect(monster.strength).toBe(12);
@@ -45,10 +45,10 @@ describe("parseImprovedInitiative", () => {
     });
   });
 
-  it("should_always_use_Importiert_folder_regardless_of_path", () => {
-    const root = { "Creatures.abc": statBlock({ Path: "Hexenlicht" }) };
+  it("should_fallback_to_Eigene_when_path_missing", () => {
+    const root = { "Creatures.abc": statBlock({ Path: "" }) };
     const result = parseImprovedInitiative(root);
-    expect(result.monsters[0].folder).toBe("Importiert");
+    expect(result.monsters[0].folder).toBe("Eigene");
   });
 
   it("should_sanitize_invalid_filename_characters_in_names", () => {

@@ -6,7 +6,7 @@ import {
   type Encounter,
 } from "@repo/domain";
 
-const IMPORTED_FOLDER = "Importiert";
+const DEFAULT_FOLDER = "Eigene";
 const DEFAULT_SPEED = 9;
 
 type IiEntry = { Name?: string; Content?: string; Usage?: string };
@@ -273,7 +273,7 @@ export function parseImprovedInitiative(
       result.monsters.push(
         statBlockToCombatant(sb, {
           type: "npc",
-          folder: IMPORTED_FOLDER,
+          folder: sb.Path || DEFAULT_FOLDER,
           name: sanitizeName(sb.Name ?? ""),
         }),
       );

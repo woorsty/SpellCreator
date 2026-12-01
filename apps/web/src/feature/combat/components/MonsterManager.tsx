@@ -24,11 +24,11 @@ function isImported(monster: Combatant): boolean {
   return monster.source === "imported";
 }
 
-const IMPORTED_FOLDER = "Importiert";
+const STANDARD_FOLDER = "Standard";
 const DEFAULT_CUSTOM_FOLDER = "Eigene";
 
 function getMonsterFolder(monster: Combatant): string {
-  if (isImported(monster)) return IMPORTED_FOLDER;
+  if (isImported(monster)) return STANDARD_FOLDER;
   return monster.folder || DEFAULT_CUSTOM_FOLDER;
 }
 
@@ -179,7 +179,6 @@ export function MonsterManager({ open, onClose }: MonsterManagerProps) {
               items={filteredMonsters}
               getFolder={getMonsterFolder}
               getId={(m) => m.id}
-              pinToBottom={IMPORTED_FOLDER}
               renderItem={(monster) => {
                 const displayName = getMonsterName(monster);
                 const imported = isImported(monster);
