@@ -29,3 +29,4 @@ dist-ssr
 apps/server/data/article/*
 apps/server/data/combats/*
 apps/server/data/characters/*
+apps/server/data/monsters/custom/*
