@@ -1,57 +1,31 @@
-import React, { useReducer } from "react";
+import React from "react";
 import { CharacterSheet } from "@repo/domain";
 import { Translator } from "@repo/i18n";
 import { CharacterCreationStep } from "../../../feature/character/character-creator-steps";
 import { stepRegistry } from "../../../feature/character/step-registry";
-import { State } from "../../../feature/character/characterCreator.types";
-import { characterCreationReducer } from "../../../feature/character/characterCreator.reducer";
+import { useCharacterEditor } from "../../../feature/character/useCharacterEditor";
 import { CharacterService } from "@repo/domain";
 import { Button } from "../../ui/Button";
 import { CharacterPreview } from "./CharacterPreview";
-
-const emptyCharacter: CharacterSheet = CharacterService.getEmptyCharacter();
-
-// -----------------------------
-// State
-// -----------------------------
-
-const initialState: State = {
-  step: CharacterCreationStep.BASIC_INFO,
-  character: emptyCharacter,
-};
 
 // -----------------------------
 // Component
 // -----------------------------
 
 export default function CharacterCreator() {
+  const translator = new Translator("characterCreator");
+  const { character, step, setStep, updateField, save } = useCharacterEditor(
+    CharacterService.getEmptyCharacter(),
+  );
+
   function submitCharacter() {
-    //CharacterService.checkIfCharacterExists(character).then((res) => {
-    //if (res.exists) {
     const shouldOverwrite = window.confirm(
       translator.translate(".overwrite_character"),
     );
     if (shouldOverwrite) {
-      CharacterService.calculateParameters(character);
-      CharacterService.saveCharacter(character);
+      void save();
     }
-    // } else {
-    //   CharacterService.calculateParameters(character);
-    //   CharacterService.saveCharacter(character);
-    // }
-    // });
   }
-
-  const translator = new Translator("characterCreator");
-  const [state, dispatch] = useReducer(characterCreationReducer, initialState);
-  const { step, character } = state;
-
-  const updateField = <K extends keyof CharacterSheet>(
-    field: K,
-    value: CharacterSheet[K],
-  ) => {
-    dispatch({ type: "UPDATE_FIELD", field, value });
-  };
 
   function renderCurrentStep() {
     const StepComponent = stepRegistry[step];
@@ -79,7 +53,7 @@ export default function CharacterCreator() {
           .map((s, i) => (
             <div
               key={i}
-              onClick={() => dispatch({ type: "SET_STEP", step: s })}
+              onClick={() => setStep(s)}
               style={{
                 ...styles.step,
                 borderColor: step === s ? "#3b82f6" : "#4b4f57",

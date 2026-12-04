@@ -110,7 +110,7 @@ router.get("/characters", (req, res) => {
   res.json(characters);
 });
 
-export const MONSTERS_PATH = path.resolve(process.cwd(), "data/monsters");
+export const MONSTERS_PATH = path.resolve(process.cwd(), "data/monsters/default");
 export const CUSTOM_MONSTERS_PATH = path.resolve(process.cwd(), "data/monsters/custom");
 
 function readMonstersFromDir(dir: string, source: "imported" | "custom"): any[] {

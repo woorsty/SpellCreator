@@ -1,12 +1,29 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  afterEach,
+} from "vitest";
 import express from "express";
 import supertest from "supertest";
-import apiRouter from "./apiRouter";
 import * as fs from "fs/promises";
+import * as os from "os";
 import * as path from "path";
 
-const CUSTOM_DIR = path.resolve(process.cwd(), "data/monsters/custom");
-const IMAGES_DIR = path.resolve(process.cwd(), "data/monsters/images");
+const IMPORTED_FIXTURE = "Testimported.json";
+const originalCwd = process.cwd();
+
+// Die API-Router lösen ihre Datenpfade beim Import aus process.cwd(). Damit die
+// Tests niemals die echten Benutzerdaten (custom/, images/, default/) anfassen,
+// wird vor dem Import in ein temporäres Verzeichnis gewechselt.
+let apiRouter: (typeof import("./apiRouter"))["default"];
+let tmpDir: string;
+let CUSTOM_DIR: string;
+let IMAGES_DIR: string;
+let DEFAULT_DIR: string;
 
 function createApp() {
   const app = express();
@@ -16,20 +33,16 @@ function createApp() {
 }
 
 async function cleanupDirs() {
-  for (const dir of [CUSTOM_DIR, IMAGES_DIR]) {
-    try {
-      await fs.mkdir(dir, { recursive: true });
-      const files = await fs.readdir(dir);
-      for (const file of files) {
-        await fs.unlink(path.join(dir, file));
-      }
-    } catch {
-      // ignore
-    }
+  for (const dir of [CUSTOM_DIR, IMAGES_DIR, DEFAULT_DIR]) {
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.mkdir(dir, { recursive: true });
   }
 }
 
-async function createCustomMonster(app: ReturnType<typeof createApp>, name: string) {
+async function createCustomMonster(
+  app: ReturnType<typeof createApp>,
+  name: string,
+) {
   const agent = supertest(app);
   await agent
     .post("/api/monsters")
@@ -39,6 +52,20 @@ async function createCustomMonster(app: ReturnType<typeof createApp>, name: stri
 
 describe("Monster image upload API", () => {
   let app: ReturnType<typeof createApp>;
+
+  beforeAll(async () => {
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "apirouter-test-"));
+    process.chdir(tmpDir);
+    CUSTOM_DIR = path.join(tmpDir, "data/monsters/custom");
+    IMAGES_DIR = path.join(tmpDir, "data/monsters/images");
+    DEFAULT_DIR = path.join(tmpDir, "data/monsters/default");
+    apiRouter = (await import("./apiRouter")).default;
+  });
+
+  afterAll(async () => {
+    process.chdir(originalCwd);
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
 
   beforeEach(async () => {
     await cleanupDirs();
@@ -83,10 +110,9 @@ describe("Monster image upload API", () => {
   });
 
   it("should return 403 for an imported monster", async () => {
-    const importedDir = path.resolve(process.cwd(), "data/monsters");
-    await fs.mkdir(importedDir, { recursive: true });
+    await fs.mkdir(DEFAULT_DIR, { recursive: true });
     await fs.writeFile(
-      path.join(importedDir, "Testimported.json"),
+      path.join(DEFAULT_DIR, IMPORTED_FIXTURE),
       JSON.stringify({ name: "Testimported", type: "npc", hp: 10 }),
     );
 

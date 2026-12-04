@@ -61,3 +61,42 @@ export function characterSheetToCombatant(
     mythicActions: [],
   };
 }
+
+/**
+ * Felder, die den Kampf-Runtimestatus darstellen und beim Synchronisieren eines
+ * Charakters NICHT überschrieben werden dürfen (sonst gingen aktuelle TP,
+ * Initiative, Bedingungen usw. verloren).
+ */
+const RUNTIME_COMBATANT_FIELDS = [
+  "id",
+  "turnOrder",
+  "hp",
+  "tempHp",
+  "conditions",
+  "isDead",
+  "isConcentrating",
+  "concentrationSpell",
+  "initiative",
+  "initiativeBonus",
+  "initiativeModifier",
+  "initiativeRoll",
+  "hidden",
+  "owner",
+  "notes",
+] as const;
+
+/**
+ * Leitet aus einem Charakterbogen nur die statischen, aus dem Bogen stammenden
+ * Felder ab (ohne Runtimestatus), um einen bereits im Kampf befindlichen
+ * Kämpfer zu aktualisieren, ohne den Kampfzustand zu verlieren.
+ */
+export function characterSheetToCombatantPatch(
+  sheet: CharacterSheet,
+): Partial<Omit<Combatant, "id">> {
+  const full = characterSheetToCombatant(sheet, true);
+  const patch: Record<string, unknown> = { ...full };
+  for (const key of RUNTIME_COMBATANT_FIELDS) {
+    delete patch[key];
+  }
+  return patch as Partial<Omit<Combatant, "id">>;
+}

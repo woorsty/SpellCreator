@@ -9,7 +9,7 @@ import {
   OriginFeat,
 } from "@repo/domain";
 import type { CharacterSheet } from "@repo/domain";
-import { characterSheetToCombatant } from "./creatureToCombatant";
+import { characterSheetToCombatant, characterSheetToCombatantPatch } from "./creatureToCombatant";
 
 const baseSheet: CharacterSheet = {
   name: "Testgoblin",
@@ -139,5 +139,30 @@ describe("characterSheetToCombatant", () => {
     const combatant = characterSheetToCombatant(baseSheet);
 
     expect(combatant.languages).toEqual(["Gemein"]);
+  });
+});
+
+describe("characterSheetToCombatantPatch", () => {
+  it("maps static sheet fields", () => {
+    const patch = characterSheetToCombatantPatch(baseSheet);
+
+    expect(patch.name).toBe("Testgoblin");
+    expect(patch.maxHp).toBe(7);
+    expect(patch.armorClass).toBe(13);
+    expect(patch.strength).toBe(10);
+    expect(patch.languages).toEqual(["Gemein"]);
+  });
+
+  it("omits runtime combat state so it is preserved", () => {
+    const patch = characterSheetToCombatantPatch(baseSheet);
+
+    expect(patch).not.toHaveProperty("id");
+    expect(patch).not.toHaveProperty("hp");
+    expect(patch).not.toHaveProperty("tempHp");
+    expect(patch).not.toHaveProperty("conditions");
+    expect(patch).not.toHaveProperty("isDead");
+    expect(patch).not.toHaveProperty("initiative");
+    expect(patch).not.toHaveProperty("turnOrder");
+    expect(patch).not.toHaveProperty("hidden");
   });
 });

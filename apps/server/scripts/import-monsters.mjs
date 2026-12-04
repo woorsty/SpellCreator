@@ -4,7 +4,7 @@ import https from "https";
 
 const CSV_PATH = path.resolve(process.cwd(), "Monster – D3.csv");
 const GITHUB_URL = "https://raw.githubusercontent.com/adkinn/srd-5.2.1/main/data/monsters.json";
-const MONSTERS_DIR = path.resolve(process.cwd(), "apps/server/data/monsters");
+const MONSTERS_DIR = path.resolve(process.cwd(), "apps/server/data/monsters/default");
 const LOG_FILE = path.resolve(process.cwd(), "apps/server/scripts/import-monsters.log");
 
 function log(msg) {

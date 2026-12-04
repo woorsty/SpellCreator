@@ -5,6 +5,6 @@
     "moduleResolution": "Bundler",
     "declarationMap": true,
     "strict": true,
-    "types": ["node"]
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   }
 }

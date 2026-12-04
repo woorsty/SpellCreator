@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import type { CombatState, Combatant, Condition } from "@repo/domain";
+import type {
+  CombatState,
+  Combatant,
+  Condition,
+  CharacterSheet,
+} from "@repo/domain";
 import { useCombatStore } from "../combatStore";
 import { CombatantCard } from "./CombatantCard";
 import { AddCombatantForm } from "./AddCombatantForm";
@@ -8,11 +13,15 @@ import { ApplyConditionDialog } from "./ApplyConditionDialog";
 
 import { Button } from "../../../component/ui/Button";
 import { MonsterManager } from "./MonsterManager";
-import { characterSheetToCombatant } from "../utils/creatureToCombatant";
+import {
+  characterSheetToCombatant,
+  characterSheetToCombatantPatch,
+} from "../utils/creatureToCombatant";
 import { exportEncounter, exportEncounters } from "../utils/export";
 import { parseImprovedInitiative } from "../utils/improvedInitiativeImport";
 import { FolderGroups } from "./FolderGroups";
 import { DamageDialog } from "./DamageDialog";
+import { CharacterEditDialog } from "./CharacterEditDialog";
 import { Card } from "../../../component/ui/Card";
 import { Badge } from "../../../component/ui/Badge";
 import { Dialog } from "../../../component/ui/Dialog";
@@ -33,6 +42,7 @@ export function CombatView({ combat }: { combat: CombatState }) {
     resumeCombat,
     setInitiative,
     changeHp,
+    updateCombatant,
 
     addCombatant,
     addCombatants,
@@ -68,6 +78,8 @@ const [savePlayers, setSavePlayers] = useState(false);
   const [importing, setImporting] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showDamage, setShowDamage] = useState(false);
+  const [editingCharacter, setEditingCharacter] =
+    useState<CharacterSheet | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [newInitValues, setNewInitValues] = useState<
@@ -139,6 +151,21 @@ const [savePlayers, setSavePlayers] = useState(false);
     setShowInitDialog(false);
     await startCombat();
   };
+
+  const handleCharacterSaved = async (updated: CharacterSheet) => {
+    await fetchCreatures();
+    const patch = characterSheetToCombatantPatch(updated);
+    const affected = combat.combatants.filter(
+      (c) => c.type === "player" && c.name === updated.name,
+    );
+    for (const c of affected) {
+      const nextPatch: Partial<Omit<Combatant, "id">> = { ...patch };
+      if (typeof nextPatch.maxHp === "number" && c.hp > nextPatch.maxHp) {
+        nextPatch.hp = nextPatch.maxHp;
+      }
+      await updateCombatant(c.id, nextPatch);
+    }
+  };
   const [leftTab, setLeftTab] = useState<
     "creatures" | "players" | "encounters"
   >("creatures");
@@ -187,6 +214,7 @@ const [savePlayers, setSavePlayers] = useState(false);
       showSaveEncounter ||
       showCreaturesList ||
       showDamage ||
+      !!editingCharacter ||
       !!pendingInitiative;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -259,6 +287,7 @@ const [savePlayers, setSavePlayers] = useState(false);
     showSaveEncounter,
     showCreaturesList,
     showDamage,
+    editingCharacter,
     pendingInitiative,
   ]);
 
@@ -449,14 +478,27 @@ const [savePlayers, setSavePlayers] = useState(false);
                     getFolder={(c) => c.folder}
                     getId={(c) => c.name}
                     renderItem={(c) => (
-                      <button
-                        onClick={() =>
-                          addCombatant(characterSheetToCombatant(c, true))
-                        }
-                        className="w-full text-left p-2 rounded bg-surface-2 text-sm"
+                      <div
+                        key={c.name}
+                        className="flex items-center gap-1 bg-surface-2 rounded"
                       >
-                        {c.name}
-                      </button>
+                        <button
+                          onClick={() =>
+                            addCombatant(characterSheetToCombatant(c, true))
+                          }
+                          className="flex-1 text-left p-2 text-sm"
+                        >
+                          {c.name}
+                        </button>
+                        <button
+                          onClick={() => setEditingCharacter(c)}
+                          title="Charakter bearbeiten"
+                          aria-label={`Charakter ${c.name} bearbeiten`}
+                          className="p-2 text-text-muted hover:text-text text-sm"
+                        >
+                          ✏️
+                        </button>
+                      </div>
                     )}
                   />
                 )}
@@ -848,6 +890,13 @@ const [savePlayers, setSavePlayers] = useState(false);
         defaultTargetId={selected?.id}
         onApply={(targetId, delta) => changeHp(targetId, delta)}
       />
+      {editingCharacter && (
+        <CharacterEditDialog
+          character={editingCharacter}
+          onClose={() => setEditingCharacter(null)}
+          onSaved={handleCharacterSaved}
+        />
+      )}
       {showAddForm && (
         <AddCombatantForm
           open
