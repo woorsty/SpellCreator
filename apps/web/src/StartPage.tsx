@@ -34,6 +34,9 @@ export const StartPage: React.FC = () => {
           <Button variant="secondary" asChild className="flex-1 sm:flex-none">
             <Link to="soundboard">🎲 Soundboard</Link>
           </Button>
+          <Button variant="secondary" asChild className="flex-1 sm:flex-none">
+            <Link to="combat/event-actions">⚡ Event-Aktionen</Link>
+          </Button>
         </div>
         <div className="mt-6 flex justify-center gap-2">
           <a

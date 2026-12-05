@@ -17,6 +17,7 @@ import { PlayerView } from "./feature/combat/player/PlayerView";
 import { AutomationEditor } from "./feature/combat/automation/AutomationEditor";
 import { AutomationListPage } from "./feature/combat/automation/AutomationListPage";
 import { SoundboardApp } from "./feature/soundboard/SoundboardApp";
+import { EventActionsPage } from "./feature/eventActions/EventActionsPage";
 import { audioClient } from "./feature/combat/audio/AudioService";
 
 createRoot(document.getElementById("root")!).render(
@@ -35,6 +36,8 @@ createRoot(document.getElementById("root")!).render(
         <Route path="combat/automations" element={<AutomationListPage />} />
         <Route path="combat/automations/new" element={<AutomationEditor />} />
         <Route path="combat/automations/:id" element={<AutomationEditor />} />
+        <Route path="combat/event-actions" element={<EventActionsPage />} />
+        <Route path="combat/event-actions/*" element={<EventActionsPage />} />
         <Route path="combat" element={<CombatManager />} />
         <Route path="play/:combatId" element={<PlayerView />} />
         <Route path="soundboard" element={<SoundboardApp />} />

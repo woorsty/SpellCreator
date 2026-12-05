@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Ton bei Typ ist dran",
+    "event": "combat.turn.started",
+    "condition": "event.combatant.name === \"Baumhirte\"",
+    "code": "if (!(event.combatant.name === \"Baumhirte\")) return;\nawait fetch(\"http://localhost:3000/spell\", { method: \"GET\", headers: {\"Content-Type\":\"application/json\"}, body: {} });",
+    "permissions": [],
+    "enabled": true,
+    "id": "c56c7b52-21da-492b-95b9-1cd7d5c07883",
+    "createdAt": "2026-12-05T02:48:50.332Z",
+    "updatedAt": "2026-12-05T02:48:50.332Z",
+    "lastStatus": "idle"
+  }
+]
