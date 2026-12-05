@@ -270,4 +270,13 @@ export class CombatController {
       res.status(404).json({ error: (err as Error).message });
     }
   };
+
+  deleteEncounter = async (req: Request, res: Response) => {
+    try {
+      await this.combatService.deleteEncounter(req.params.id as string);
+      res.status(204).send();
+    } catch (err) {
+      res.status(500).json({ error: (err as Error).message });
+    }
+  };
 }

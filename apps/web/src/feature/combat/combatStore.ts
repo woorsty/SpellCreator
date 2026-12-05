@@ -213,6 +213,11 @@ export const useCombatStore = create<CombatStore>()(
   },
 
   deleteEncounter: async (id) => {
+    try {
+      await CombatApi.deleteEncounter(id);
+    } catch {
+      // Ignore server errors; local delete still happens
+    }
     set((state) => ({
       encounters: state.encounters.filter((e) => e.id !== id),
     }));

@@ -656,6 +656,12 @@ export class CombatService {
     return combat;
   }
 
+  async deleteEncounter(id: string): Promise<void> {
+    const filePath = path.join(COMBATS_PATH, `encounter-${id}.json`);
+    await fs.unlink(filePath).catch(() => {});
+    await this.emit("encounter.deleted", { id });
+  }
+
   /* ---------------------------------------------------------------- *
    * Condition expiry (round-based)                                   *
    * ---------------------------------------------------------------- */

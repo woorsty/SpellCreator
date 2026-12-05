@@ -196,4 +196,8 @@ export const CombatApi = {
       }),
     );
   },
+
+  async deleteEncounter(id: string): Promise<void> {
+    await fetch(`${COMBAT_BASE}/encounters/${id}`, { method: "DELETE" });
+  },
 };

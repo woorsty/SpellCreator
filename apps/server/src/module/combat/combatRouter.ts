@@ -15,6 +15,7 @@ export const createCombatRouter = () => {
   router.post("/encounters", controller.saveEncounter);
   router.get("/encounters/:id", controller.loadEncounter);
   router.post("/encounters/:id/load", controller.loadEncounterIntoCombat);
+  router.delete("/encounters/:id", controller.deleteEncounter);
 
   router.get("/:id", controller.getCombat);
   router.delete("/:id", controller.deleteCombat);

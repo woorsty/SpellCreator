@@ -46,6 +46,7 @@ export function CombatView({ combat }: { combat: CombatState }) {
 
     addCombatant,
     addCombatants,
+    removeCombatant,
     fetchCreatures,
     creatures,
     creaturesLoading,
@@ -53,9 +54,11 @@ export function CombatView({ combat }: { combat: CombatState }) {
     fetchMonsters,
     monsters,
     monstersLoading,
+    deleteMonster,
     encounters,
     fetchEncounters,
     saveEncounter,
+    deleteEncounter,
     importBundle,
     reorderInitiative,
     pendingInitiative,
@@ -68,6 +71,8 @@ export function CombatView({ combat }: { combat: CombatState }) {
   );
   const active = sorted[combat.currentTurnIndex ?? 0];
   const [selectedId, setSelectedId] = useState<string | undefined>(active?.id);
+  const [selectedMonsterName, setSelectedMonsterName] = useState<string | null>(null);
+  const [selectedEncounterId, setSelectedEncounterId] = useState<string | null>(null);
 
   const [showAddForm, setShowAddForm] = useState(false);
 const [showSaveEncounter, setShowSaveEncounter] = useState(false);
@@ -269,6 +274,30 @@ const [savePlayers, setSavePlayers] = useState(false);
         case "NumpadAdd":
           if (active) void changeHp(active.id, e.shiftKey ? 5 : 1);
           break;
+        case "Delete":
+        case "Backspace":
+          e.preventDefault();
+          if (leftTab === "creatures" && selectedMonsterName) {
+            if (window.confirm(`Monster "${selectedMonsterName}" wirklich löschen?`)) {
+              void deleteMonster(selectedMonsterName);
+              setSelectedMonsterName(null);
+            }
+          } else if (leftTab === "encounters" && selectedEncounterId) {
+            if (window.confirm(`Encounter wirklich löschen?`)) {
+              void deleteEncounter(selectedEncounterId);
+              setSelectedEncounterId(null);
+            }
+          } else if (selectedId) {
+            const combatant = combat.combatants.find((c) => c.id === selectedId);
+            if (combatant && window.confirm(`Kämpfer "${combatant.name}" aus Initiative entfernen?`)) {
+              // Find next creature in sorted order to focus after deletion
+              const currentIndex = sorted.findIndex((c) => c.id === selectedId);
+              const nextCombatant = sorted[currentIndex + 1] ?? sorted[0];
+              void removeCombatant(selectedId);
+              setSelectedId(nextCombatant?.id);
+            }
+          }
+          break;
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -281,6 +310,13 @@ const [savePlayers, setSavePlayers] = useState(false);
     resumeCombat,
     changeHp,
     active?.id,
+    leftTab,
+    selectedMonsterName,
+    selectedEncounterId,
+    selectedId,
+    removeCombatant,
+    deleteMonster,
+    deleteEncounter,
     showInitDialog,
     showAddForm,
     showConditionDialog.open,
@@ -401,6 +437,10 @@ const [savePlayers, setSavePlayers] = useState(false);
                     <span>+ (Umschalt: 5)</span>
                   </div>
                   <div className="flex justify-between">
+                    <span className="text-text-muted">Löschen (Initiative / Encounter)</span>
+                    <span>Entf / Rückschritt</span>
+                  </div>
+                  <div className="flex justify-between">
                     <span className="text-text-muted">Diese Übersicht</span>
                     <span>?</span>
                   </div>
@@ -481,17 +521,22 @@ const [savePlayers, setSavePlayers] = useState(false);
                       <div
                         key={c.name}
                         className="flex items-center gap-1 bg-surface-2 rounded"
+                        onClick={() => setSelectedEncounterId(null)}
                       >
                         <button
-                          onClick={() =>
-                            addCombatant(characterSheetToCombatant(c, true))
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addCombatant(characterSheetToCombatant(c, true));
+                          }}
                           className="flex-1 text-left p-2 text-sm"
                         >
                           {c.name}
                         </button>
                         <button
-                          onClick={() => setEditingCharacter(c)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingCharacter(c);
+                          }}
                           title="Charakter bearbeiten"
                           aria-label={`Charakter ${c.name} bearbeiten`}
                           className="p-2 text-text-muted hover:text-text text-sm"
@@ -549,22 +594,43 @@ const [savePlayers, setSavePlayers] = useState(false);
                   getFolder={(e) => e.folder}
                   getId={(e) => e.id}
                   renderItem={(e) => (
-                    <div className="flex items-center gap-1 bg-surface-2 rounded">
+                    <div
+                      className="flex items-center gap-1 bg-surface-2 rounded"
+                      onClick={() => setSelectedEncounterId(e.id)}
+                    >
                       <button
-                        onClick={async () => {
-                          await addCombatants(e.combatants);
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          addCombatants(e.combatants);
                         }}
                         className="flex-1 text-left p-2 text-sm"
                       >
                         {e.name}
                       </button>
                       <button
-                        onClick={() => exportEncounter(e)}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          exportEncounter(e);
+                        }}
                         title="Encounter exportieren"
                         aria-label={`Encounter ${e.name} exportieren`}
                         className="p-2 text-text-muted hover:text-text text-sm"
                       >
                         ⬇️
+                      </button>
+                      <button
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          if (window.confirm(`Encounter "${e.name}" wirklich löschen?`)) {
+                            deleteEncounter(e.id);
+                            setSelectedEncounterId(null);
+                          }
+                        }}
+                        title="Encounter löschen"
+                        aria-label={`Encounter ${e.name} löschen`}
+                        className="p-2 text-text-muted hover:text-danger text-sm"
+                      >
+                        🗑️
                       </button>
                     </div>
                   )}
