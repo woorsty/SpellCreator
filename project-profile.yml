@@ -1,0 +1,59 @@
+project:
+  name: "SpellCreator"
+  description: "DnD application for managing and supporting tabletop roleplaying sessions."
+  type: "web"
+
+technology:
+  language: "TypeScript"
+  language_version: "5.8 - 6.0"
+  framework: "React, Vite, Express"
+  framework_version: "React 19 RC, Vite 8, Express 5"
+  runtime: "Node.js"
+  package_manager: "pnpm"
+
+architecture:
+  style: "Monorepo with pnpm workspaces; separate frontend, backend and shared packages"
+  database: ""
+  api_style: ""
+  deployment_target: "Raspberry Pi (Linux), deployment via SSH/SCP"
+
+development:
+  build_command: "pnpm build"
+  run_command: "pnpm dev"
+  install_command: "pnpm install"
+
+quality:
+  format_command: ""
+  lint_command: ""
+  typecheck_command: "pnpm -r exec tsc -b"
+  test_command: "pnpm --filter @repo/web test"
+  integration_test_command: ""
+  e2e_test_command: ""
+
+security:
+  authentication: ""
+  authorization: ""
+  sensitive_data: []
+  additional_requirements:
+    - "Do not expose deployment credentials or secrets."
+    - "Preserve existing deployment configuration."
+
+constraints:
+  budget: ""
+  hosting: "Self-hosted Raspberry Pi"
+  operating_systems:
+    - "Linux"
+    - "Windows (development)"
+  external_dependencies:
+    - "Ollama (local AI development environment)"
+
+notes:
+  - "Frontend: apps/web"
+  - "Backend: apps/server"
+  - "Shared domain package: packages/domain"
+  - "Shared internationalization package: packages/i18n"
+  - "Workspace configuration: pnpm-workspace.yaml"
+  - "Root build command executes workspace build scripts."
+  - "Frontend uses Vitest."
+  - "Backend uses esbuild for production bundling."
+  - "Existing Kilo Code configuration must be preserved."
