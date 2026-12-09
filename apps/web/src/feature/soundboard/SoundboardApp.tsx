@@ -26,8 +26,7 @@ export function SoundboardApp() {
     removeSoundFromScene,
     setAmbiencePlaylist,
     deleteSound,
-    exportDatabase,
-    pickAndImportDatabase,
+    audioUrls,
   } = useStorage();
 
   const {
@@ -53,17 +52,12 @@ export function SoundboardApp() {
     stopAmbience();
     if (activeSceneId && selectedScene) {
       if (selectedScene.mode === "explore") {
-        playAmbience(activeSceneId, sounds, (id) => getUrl(id), "explore");
+        playAmbience(activeSceneId, sounds, (id) => audioUrls.get(id) ?? null, "explore");
       } else if (selectedScene.mode === "combat") {
-        playAmbience(activeSceneId, sounds, (id) => getUrl(id), "combat");
+        playAmbience(activeSceneId, sounds, (id) => audioUrls.get(id) ?? null, "combat");
       }
     }
-  }, [activeSceneId, selectedScene?.mode, sounds, playAmbience, stopAmbience]);
-
-  const getUrl = useCallback((id: string) => {
-    // This will be provided by the audioUrls from useStorage
-    return "";
-  }, []);
+  }, [activeSceneId, selectedScene?.mode, sounds, playAmbience, stopAmbience, audioUrls]);
 
   const handleModeChange = useCallback(
     (mode: "off" | "explore" | "combat") => {
@@ -218,15 +212,11 @@ export function SoundboardApp() {
 
   const handlePlay = useCallback(
     (sound: Sound) => {
-      // We need access to audioUrls from useStorage
-      // For now we'll just play via the audio element
-      const audio = new Audio();
-      audio.src = URL.createObjectURL(
-        new Blob([""], { type: sound.mimeType })
-      );
-      // This is a placeholder - actual implementation needs audioUrls from storage
+      const url = audioUrls.get(sound.id);
+      if (!url) return;
+      playOneShot(sound, url);
     },
-    []
+    [audioUrls, playOneShot]
   );
 
   const handleStop = useCallback(
@@ -248,14 +238,6 @@ export function SoundboardApp() {
     const color = DEFAULT_COLORS[scenes.length % DEFAULT_COLORS.length];
     handleCreateScene(name.trim(), color);
   }, [scenes.length, handleCreateScene]);
-
-  const handleExportDatabase = useCallback(async () => {
-    await exportDatabase();
-  }, [exportDatabase]);
-
-  const handleImportDatabase = useCallback(async () => {
-    await pickAndImportDatabase();
-  }, [pickAndImportDatabase]);
 
   if (loading) {
     return (
@@ -282,6 +264,7 @@ export function SoundboardApp() {
               className={`icon-btn edit ${editingScene?.id === selectedScene.id ? "active" : ""}`}
               onClick={handleEditCurrentScene}
               title={editingScene?.id === selectedScene.id ? "Bearbeiten beenden" : "Szene bearbeiten"}
+              aria-label={editingScene?.id === selectedScene.id ? "Bearbeiten beenden" : "Szene bearbeiten"}
             >
               ✎
             </button>
@@ -338,7 +321,7 @@ export function SoundboardApp() {
                 <SoundGrid
                   sounds={sounds}
                   activeSceneId={activeSceneId}
-                  audioUrls={new Map()}
+                  audioUrls={audioUrls}
                   playingIds={playingOneShotIds}
                   currentExploreAmbienceId={currentExploreAmbienceId}
                   currentCombatAmbienceId={currentCombatAmbienceId}

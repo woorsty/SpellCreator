@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from "react";
-import type { Scene, Sound } from "../../types";
-import { DEFAULT_COLORS } from "../../types";
+import React, { useState, useMemo } from "react";
+import type { Scene, Sound, AmbienceType } from "../../types";
+import { getAmbienceTypeForScene } from "../../types";
 
 interface SceneEditorInlineProps {
   scene: Scene;
@@ -14,10 +14,49 @@ interface SceneEditorInlineProps {
   onAddCategory: (categoryName: string) => void;
   onUpdateSound: (sound: Sound) => void;
   onDeleteSound: (soundId: string) => void;
-  onSetAmbiencePlaylist: (soundId: string, ambienceType: "explore" | "combat") => void;
+  onSetAmbiencePlaylist: (soundId: string, ambienceType: AmbienceType) => void;
   onDropSoundToCategory: (soundId: string, category: string) => void;
-  onDropSoundToPlaylist: (soundId: string, ambienceType: "explore" | "combat") => void;
+  onDropSoundToPlaylist: (soundId: string, ambienceType: AmbienceType) => void;
   onDropSoundToUnassigned: (soundId: string) => void;
+}
+
+const DRAG_MIME = "application/x-bagbard-sound";
+
+function getTypeIcon(type: Sound["type"], ambienceType?: AmbienceType) {
+  if (type === "ambience") {
+    return ambienceType === "combat" ? "⚔️" : "🌿";
+  }
+  return "▶";
+}
+
+function getTypeLabel(type: Sound["type"], ambienceType?: AmbienceType) {
+  if (type === "ambience") {
+    return ambienceType === "combat" ? "Ambience (Kampf)" : "Ambience (Erkunden)";
+  }
+  return "One-Shot";
+}
+
+function getTypeClass(type: Sound["type"], ambienceType?: AmbienceType) {
+  if (type === "ambience") {
+    return ambienceType === "combat" ? "type-combat" : "type-explore";
+  }
+  return "type-oneshot";
+}
+
+function renderAssignedBadge(sceneIds: string[] | undefined) {
+  const count = sceneIds?.length ?? 0;
+  if (count === 0) {
+    return (
+      <span className="assign-badge unassigned" title="Noch nie einer Szene zugewiesen">
+        ○ nie
+      </span>
+    );
+  }
+  return (
+    <span className="assign-badge assigned" title={`Bereits ${count} Szene(n) zugewiesen`}>
+      ✓ {count}
+    </span>
+  );
 }
 
 export function SceneEditorInline({
@@ -37,366 +76,574 @@ export function SceneEditorInline({
   onDropSoundToPlaylist,
   onDropSoundToUnassigned,
 }: SceneEditorInlineProps) {
-  const sceneSounds = sounds.filter((s) => s.sceneIds?.includes(scene.id));
-  const unassignedSounds = sounds.filter((s) => !s.sceneIds || s.sceneIds.length === 0);
   const [name, setName] = useState(scene.name);
   const [color, setColor] = useState(scene.color);
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
-  const [editCategoryName, setEditCategoryName] = useState("");
   const [newCategoryName, setNewCategoryName] = useState("");
-  const [dragOverCategory, setDragOverCategory] = useState<string | null>(null);
-  const [dragOverPlaylist, setDragOverPlaylist] = useState<"explore" | "combat" | null>(null);
-  const [dragOverUnassigned, setDragOverUnassigned] = useState(false);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryInput, setNewCategoryInput] = useState("");
+  const [editingSoundId, setEditingSoundId] = useState<string | null>(null);
+  const [editingSoundName, setEditingSoundName] = useState("");
+  const [draggedSoundId, setDraggedSoundId] = useState<string | null>(null);
+  const [dragOverZone, setDragOverZone] = useState<string | null>(null);
 
-  const categories = scene.oneShotCategories ?? [];
-
-  const save = useCallback(() => {
-    onSave({ ...scene, name, color });
-  }, [scene, name, color, onSave]);
-
-  const handleDragStart = useCallback(
-    (e: React.DragEvent, soundId: string) => {
-      e.dataTransfer.setData("soundId", soundId);
-      e.dataTransfer.effectAllowed = "move";
-    },
-    []
+  const sceneSounds = useMemo(
+    () => sounds.filter((s) => s.sceneIds?.includes(scene.id)),
+    [sounds, scene.id]
   );
 
-  const handleDragOver = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-    },
-    []
+  const oneShotSceneSounds = useMemo(
+    () => sceneSounds.filter((s) => s.type === "oneshot"),
+    [sceneSounds]
   );
 
-  const handleDropToCategory = useCallback(
-    (category: string) => (e: React.DragEvent) => {
-      e.preventDefault();
-      const soundId = e.dataTransfer.getData("soundId");
-      if (soundId) onDropSoundToCategory(soundId, category);
-      setDragOverCategory(null);
-    },
-    [onDropSoundToCategory]
+  const ambienceSceneSounds = useMemo(
+    () => sceneSounds.filter((s) => s.type === "ambience"),
+    [sceneSounds]
   );
 
-  const handleDropToPlaylist = useCallback(
-    (ambienceType: "explore" | "combat") => (e: React.DragEvent) => {
-      e.preventDefault();
-      const soundId = e.dataTransfer.getData("soundId");
-      if (soundId) onDropSoundToPlaylist(soundId, ambienceType);
-      setDragOverPlaylist(null);
-    },
-    [onDropSoundToPlaylist]
+  const oneShotCategories = useMemo(() => {
+    const cats = new Set<string>(scene.oneShotCategories ?? []);
+    oneShotSceneSounds.forEach((s) => cats.add(s.category || "Allgemein"));
+    return Array.from(cats).sort();
+  }, [scene.oneShotCategories, oneShotSceneSounds]);
+
+  const exploreAmbience = useMemo(
+    () => ambienceSceneSounds.filter((s) => getAmbienceTypeForScene(s, scene.id) === "explore"),
+    [ambienceSceneSounds, scene.id]
+  );
+  const combatAmbience = useMemo(
+    () => ambienceSceneSounds.filter((s) => getAmbienceTypeForScene(s, scene.id) === "combat"),
+    [ambienceSceneSounds, scene.id]
   );
 
-  const handleDropToUnassigned = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      const soundId = e.dataTransfer.getData("soundId");
-      if (soundId) onDropSoundToUnassigned(soundId);
-      setDragOverUnassigned(false);
-    },
-    [onDropSoundToUnassigned]
+  const addableSounds = useMemo(
+    () => sounds.filter((s) => !s.sceneIds?.includes(scene.id)),
+    [sounds, scene.id]
+  );
+  const addableOneShots = useMemo(
+    () => addableSounds.filter((s) => s.type === "oneshot"),
+    [addableSounds]
+  );
+  const addableAmbience = useMemo(
+    () => addableSounds.filter((s) => s.type === "ambience"),
+    [addableSounds]
   );
 
-  const handleDragEnterCategory = useCallback(
-    (category: string) => () => setDragOverCategory(category),
-    []
-  );
-  const handleDragLeaveCategory = useCallback(() => setDragOverCategory(null), []);
-  const handleDragEnterPlaylist = useCallback(
-    (type: "explore" | "combat") => () => setDragOverPlaylist(type),
-    []
-  );
-  const handleDragLeavePlaylist = useCallback(() => setDragOverPlaylist(null), []);
-  const handleDragEnterUnassigned = useCallback(() => setDragOverUnassigned(true), []);
-  const handleDragLeaveUnassigned = useCallback(() => setDragOverUnassigned(false), []);
+  const addableOneShotCategories = useMemo(() => {
+    const cats = new Set<string>();
+    addableOneShots.forEach((s) => cats.add(s.category || "Allgemein"));
+    return Array.from(cats).sort();
+  }, [addableOneShots]);
 
-  const startEditCategory = (cat: string) => {
-    setEditingCategory(cat);
-    setEditCategoryName(cat);
+  const getOneShotsByCategory = (category: string) => {
+    const cat = category || "Allgemein";
+    return oneShotSceneSounds.filter((s) => (s.category || "Allgemein") === cat);
   };
-  const saveEditCategory = () => {
-    if (editingCategory && editCategoryName.trim() && editCategoryName !== editingCategory) {
-      onRenameCategory(editingCategory, editCategoryName.trim());
+
+  const getAddableOneShotsByCategory = (category: string) => {
+    const cat = category || "Allgemein";
+    return addableOneShots.filter((s) => (s.category || "Allgemein") === cat);
+  };
+
+  const handleSaveScene = () => {
+    onSave({ ...scene, name, color });
+    onClose();
+  };
+
+  const handleStartRenameCategory = (cat: string) => {
+    setEditingCategory(cat);
+    setNewCategoryName(cat);
+  };
+
+  const handleSaveCategoryRename = (oldCat: string) => {
+    if (newCategoryName.trim() && newCategoryName !== oldCat) {
+      onRenameCategory(oldCat, newCategoryName.trim());
     }
     setEditingCategory(null);
+    setNewCategoryName("");
   };
-  const cancelEditCategory = () => {
-    setEditingCategory(null);
+
+  const handleDeleteCategory = (cat: string) => {
+    if (confirm(`Kategorie "${cat}" löschen? Sounds werden in "Allgemein" verschoben.`)) {
+      onDeleteCategory(cat);
+    }
   };
+
+  const handleAddCategory = () => {
+    const cat = newCategoryInput.trim();
+    if (!cat) return;
+    onAddCategory(cat);
+    setNewCategoryInput("");
+    setAddingCategory(false);
+  };
+
+  const startEditSound = (sound: Sound) => {
+    setEditingSoundId(sound.id);
+    setEditingSoundName(sound.name);
+  };
+
+  const saveEditSound = (sound: Sound) => {
+    if (editingSoundName.trim() && editingSoundName !== sound.name) {
+      onUpdateSound({ ...sound, name: editingSoundName.trim() });
+    }
+    setEditingSoundId(null);
+    setEditingSoundName("");
+  };
+
+  const cancelEditSound = () => {
+    setEditingSoundId(null);
+    setEditingSoundName("");
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent, sound: Sound) => {
+    if (e.key === "Enter") saveEditSound(sound);
+    if (e.key === "Escape") cancelEditSound();
+  };
+
+  // ===== Drag & Drop handlers =====
+  const handleDragStart = (e: React.DragEvent, sound: Sound) => {
+    e.dataTransfer.setData(DRAG_MIME, sound.id);
+    e.dataTransfer.setData("text/plain", sound.id);
+    e.dataTransfer.effectAllowed = "move";
+    setDraggedSoundId(sound.id);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedSoundId(null);
+    setDragOverZone(null);
+  };
+
+  const readDraggedId = (e: React.DragEvent): string | null => {
+    return e.dataTransfer.getData(DRAG_MIME) || e.dataTransfer.getData("text/plain") || draggedSoundId;
+  };
+
+  const makeDropZoneProps = (zoneId: string, onDrop: (soundId: string) => void) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!draggedSoundId) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      if (dragOverZone !== zoneId) setDragOverZone(zoneId);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+        setDragOverZone((z) => (z === zoneId ? null : z));
+      }
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      const id = readDraggedId(e);
+      setDragOverZone(null);
+      setDraggedSoundId(null);
+      if (id) onDrop(id);
+    },
+  });
+
+  const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#8b5cf6", "#06b6d4", "#84cc16"];
+
+  const renderSoundEditInput = (sound: Sound) => (
+    <input
+      className="sound-edit-input"
+      value={editingSoundName}
+      onChange={(e) => setEditingSoundName(e.target.value)}
+      onKeyDown={(e) => handleKeyDown(e, sound)}
+      onBlur={() => saveEditSound(sound)}
+      autoFocus
+    />
+  );
+
+  const renderStandardActions = (sound: Sound) => (
+    <>
+      <button
+        className="icon-btn edit"
+        onClick={() => startEditSound(sound)}
+        title="Bearbeiten"
+        aria-label="Bearbeiten"
+      >
+        ✎
+      </button>
+      <button
+        className="icon-btn danger"
+        onClick={(e) => { e.preventDefault(); onDeleteSound(sound.id); }}
+        title="Löschen"
+        aria-label="Löschen"
+      >
+        🗑
+      </button>
+    </>
+  );
+
+  const renderEditActions = (sound: Sound) => (
+    <>
+      <button className="icon-btn save" onClick={() => saveEditSound(sound)} title="Speichern" aria-label="Speichern">
+        ✓
+      </button>
+      <button className="icon-btn cancel" onClick={cancelEditSound} title="Abbrechen" aria-label="Abbrechen">
+        ✕
+      </button>
+    </>
+  );
+
+  const renderRemoveButton = (sound: Sound) => (
+    <button
+      className="icon-btn remove"
+      onClick={(e) => { e.preventDefault(); onRemoveSound(sound.id); }}
+      title="Aus Szene entfernen"
+      aria-label="Aus Szene entfernen"
+    >
+      ⊖
+    </button>
+  );
 
   return (
-    <section className="panel scene-editor-inline">
-      <div className="editor-header">
-        <h2>Szene bearbeiten</h2>
-        <button className="btn-secondary" onClick={onClose}>
-          Schließen
-        </button>
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">Name</label>
-        <input
-          className="text-input"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">Farbe</label>
-        <div className="color-picker">
-          {DEFAULT_COLORS.map((c) => (
-            <button
-              key={c}
-              className={`color-swatch ${c === color ? "active" : ""}`}
-              style={{ backgroundColor: c }}
-              onClick={() => setColor(c)}
-              title={c}
-              aria-label={c}
-            />
-          ))}
-        </div>
-      </div>
-
-      <button className="btn-primary" onClick={save}>
-        Änderungen speichern
-      </button>
-
-      {/* Ambience Playlists */}
-      <h3 className="section-title">Ambience-Playlists</h3>
-      <div className="playlist-section">
-        <div
-          className={`playlist-dropzone explore ${dragOverPlaylist === "explore" ? "drag-over" : ""}`}
-          onDragOver={handleDragOver}
-          onDragEnter={handleDragEnterPlaylist("explore")}
-          onDragLeave={handleDragLeavePlaylist}
-          onDrop={handleDropToPlaylist("explore")}
-        >
-          <h4>Erkunden-Playlist</h4>
-          {sceneSounds
-            .filter((s) => s.type === "ambience")
-            .map((s) => (
-              <div
-                key={s.id}
-                className="playlist-item"
-                draggable
-                onDragStart={(e) => handleDragStart(e, s.id)}
-              >
-                <span>{s.name}</span>
-                <button
-                  className="icon-btn remove"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onDropSoundToPlaylist(s.id, "explore");
-                  }}
-                  title="Aus Playlist entfernen"
-                >
-                  ⊖
-                </button>
-              </div>
-            ))}
-        </div>
-        <div
-          className={`playlist-dropzone combat ${dragOverPlaylist === "combat" ? "drag-over" : ""}`}
-          onDragOver={handleDragOver}
-          onDragEnter={handleDragEnterPlaylist("combat")}
-          onDragLeave={handleDragLeavePlaylist}
-          onDrop={handleDropToPlaylist("combat")}
-        >
-          <h4>Kampf-Playlist</h4>
-          {sceneSounds
-            .filter((s) => s.type === "ambience")
-            .map((s) => (
-              <div
-                key={s.id}
-                className="playlist-item"
-                draggable
-                onDragStart={(e) => handleDragStart(e, s.id)}
-              >
-                <span>{s.name}</span>
-                <button
-                  className="icon-btn remove"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onDropSoundToPlaylist(s.id, "combat");
-                  }}
-                  title="Aus Playlist entfernen"
-                >
-                  ⊖
-                </button>
-              </div>
-            ))}
-        </div>
-      </div>
-
-      {/* One-Shot Categories */}
-      <h3 className="section-title">One-Shot Kategorien</h3>
-      <div className="categories-section">
-        {categories.map((cat) => (
-          <div
-            key={cat}
-            className={`category-dropzone ${dragOverCategory === cat ? "drag-over" : ""}`}
-            onDragOver={handleDragOver}
-            onDragEnter={handleDragEnterCategory(cat)}
-            onDragLeave={handleDragLeaveCategory}
-            onDrop={handleDropToCategory(cat)}
-          >
-            <div className="category-header">
-              {editingCategory === cat ? (
-                <input
-                  className="text-input category-edit-input"
-                  value={editCategoryName}
-                  onChange={(e) => setEditCategoryName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") saveEditCategory();
-                    if (e.key === "Escape") cancelEditCategory();
-                  }}
-                  onBlur={saveEditCategory}
-                  autoFocus
-                />
-              ) : (
-                <span
-                  className="category-name"
-                  onDoubleClick={() => startEditCategory(cat)}
-                >
-                  {cat}
-                </span>
-              )}
-              <div className="category-actions">
-                <button
-                  className="icon-btn"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    startEditCategory(cat);
-                  }}
-                  title="Umbenennen"
-                >
-                  ✎
-                </button>
-                <button
-                  className="icon-btn danger"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (cat !== "Allgemein") onDeleteCategory(cat);
-                  }}
-                  title="Löschen"
-                  disabled={cat === "Allgemein"}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-            <div className="category-sounds">
-              {sceneSounds
-                .filter((s) => s.type === "oneshot" && (s.category || "Allgemein") === cat)
-                .map((s) => (
-                  <div
-                    key={s.id}
-                    className="sound-item"
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, s.id)}
-                  >
-                    <span>{s.name}</span>
-                    <div className="sound-item-actions">
-                      <button
-                        className="icon-btn remove"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          onDropSoundToCategory(s.id, cat);
-                        }}
-                        title="Aus Kategorie entfernen"
-                      >
-                        ⊖
-                      </button>
-                      <button
-                        className="icon-btn remove danger"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          onDeleteSound(s.id);
-                        }}
-                        title="Löschen"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </div>
-        ))}
-        <div className="category-add">
+    <div className="scene-editor-inline">
+      <div className="scene-editor-header">
+        <div className="scene-editor-info">
           <input
-            className="text-input"
-            placeholder="Neue Kategorie..."
-            value={newCategoryName}
-            onChange={(e) => setNewCategoryName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && newCategoryName.trim()) {
-                onAddCategory(newCategoryName.trim());
-                setNewCategoryName("");
-              }
-            }}
+            className="scene-editor-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSaveScene()}
+            autoFocus
+            placeholder="Szenenname"
           />
-          <button
-            className="btn-secondary"
-            onClick={() => {
-              if (newCategoryName.trim()) {
-                onAddCategory(newCategoryName.trim());
-                setNewCategoryName("");
-              }
-            }}
-            disabled={!newCategoryName.trim()}
-          >
-            Hinzufügen
+          <div className="scene-editor-color" aria-label="Szenenfarbe">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                className={`color-swatch ${c === color ? "active" : ""}`}
+                style={{ backgroundColor: c }}
+                onClick={() => setColor(c)}
+                title={c}
+                aria-pressed={c === color}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="scene-editor-actions">
+          <button className="btn-ghost" onClick={onClose}>
+            Abbrechen
+          </button>
+          <button className="btn-primary" onClick={handleSaveScene} disabled={!name.trim()}>
+            Speichern
           </button>
         </div>
       </div>
 
-      {/* Unassigned Sounds */}
-      {unassignedSounds.length > 0 && (
-        <>
-          <h3 className="section-title">
-            Nicht zugeordnete Sounds ({unassignedSounds.length})
-          </h3>
-          <div
-            className={`unassigned-dropzone ${dragOverUnassigned ? "drag-over" : ""}`}
-            onDragOver={handleDragOver}
-            onDragEnter={handleDragEnterUnassigned}
-            onDragLeave={handleDragLeaveUnassigned}
-            onDrop={handleDropToUnassigned}
-          >
-            <ul className="sound-list">
-              {unassignedSounds.map((s) => (
-                <li key={s.id} className="sound-item">
-                  <span className="sound-item-name">{s.name}</span>
-                  <span className="sound-item-type">
-                    {s.type === "ambience" ? "Ambience" : "One-Shot"}
-                  </span>
-                  <button
-                    className="icon-btn add"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onAssignSound(s.id);
-                    }}
-                    title="Zu dieser Szene hinzufügen"
-                  >
-                    ⊕
-                  </button>
-                </li>
-              ))}
-            </ul>
+      <div className="scene-editor-body">
+        {/* ===== One-Shot Sounds in this scene ===== */}
+        <section className="editor-section assigned-section">
+          <div className="editor-section-header">
+            <h3>One-Shot Sounds ({oneShotSceneSounds.length})</h3>
+            <button
+              className="btn-ghost btn-small"
+              onClick={() => setAddingCategory((v) => !v)}
+              title="Neue Kategorie"
+            >
+              + Kategorie
+            </button>
           </div>
-        </>
-      )}
-    </section>
+
+          {addingCategory && (
+            <div className="add-category-row">
+              <input
+                className="text-input"
+                value={newCategoryInput}
+                onChange={(e) => setNewCategoryInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAddCategory()}
+                placeholder="Neue Kategorie, z.B. Schwerter, Zauber"
+                autoFocus
+              />
+              <button className="btn-primary btn-small" onClick={handleAddCategory} disabled={!newCategoryInput.trim()}>
+                Hinzufügen
+              </button>
+              <button className="btn-ghost btn-small" onClick={() => { setAddingCategory(false); setNewCategoryInput(""); }}>
+                Abbrechen
+              </button>
+            </div>
+          )}
+
+          {oneShotCategories.length === 0 ? (
+            <div className="empty-item">Noch keine One-Shot-Kategorien. Füge oben eine hinzu.</div>
+          ) : (
+            <div className="category-list">
+              {oneShotCategories.map((category) => {
+                const soundsInCat = getOneShotsByCategory(category);
+                const isEditing = editingCategory === category;
+                const isDragOver = dragOverZone === `category:${category}`;
+                return (
+                  <div
+                    key={category}
+                    className={`category-group drop-zone ${isDragOver ? "drag-over" : ""}`}
+                    {...makeDropZoneProps(`category:${category}`, (id) => onDropSoundToCategory(id, category))}
+                  >
+                    <div className="category-header">
+                      {isEditing ? (
+                        <input
+                          className="category-name-input"
+                          value={newCategoryName}
+                          onChange={(e) => setNewCategoryName(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSaveCategoryRename(category)}
+                          onBlur={() => handleSaveCategoryRename(category)}
+                          autoFocus
+                        />
+                      ) : (
+                        <>
+                          <span className="category-title" onDoubleClick={() => handleStartRenameCategory(category)}>
+                            {category}
+                          </span>
+                          <span className="category-count">({soundsInCat.length})</span>
+                        </>
+                      )}
+                      <div className="category-actions">
+                        {isEditing ? (
+                          <>
+                            <button className="icon-btn save" onClick={() => handleSaveCategoryRename(category)} title="Speichern" aria-label="Speichern">
+                              ✓
+                            </button>
+                            <button className="icon-btn cancel" onClick={() => { setEditingCategory(null); setNewCategoryName(""); }} title="Abbrechen" aria-label="Abbrechen">
+                              ✕
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="icon-btn edit" onClick={() => handleStartRenameCategory(category)} title="Umbenennen" aria-label="Umbenennen">
+                              ✎
+                            </button>
+                            <button className="icon-btn danger" onClick={() => handleDeleteCategory(category)} title="Löschen" aria-label="Löschen">
+                              🗑
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {soundsInCat.length === 0 ? (
+                      <div className="empty-item-empty-category">Leere Kategorie – Sounds hierher ziehen</div>
+                    ) : (
+                      <ul className="sound-list-inline">
+                        {soundsInCat.map((sound) => (
+                          <li
+                            key={sound.id}
+                            className={`sound-item-inline ${draggedSoundId === sound.id ? "dragging" : ""}`}
+                            draggable={editingSoundId !== sound.id}
+                            onDragStart={(e) => handleDragStart(e, sound)}
+                            onDragEnd={handleDragEnd}
+                          >
+                            {editingSoundId === sound.id ? (
+                              renderSoundEditInput(sound)
+                            ) : (
+                              <>
+                                <span className="sound-item-icon">{getTypeIcon(sound.type)}</span>
+                                <span className="sound-item-name">{sound.name}</span>
+                                <span className="sound-item-type" data-type={getTypeClass(sound.type)}>{getTypeLabel(sound.type)}</span>
+                              </>
+                            )}
+                            <div className="sound-item-actions-inline">
+                              {editingSoundId === sound.id ? renderEditActions(sound) : (
+                                <>
+                                  {renderRemoveButton(sound)}
+                                  {renderStandardActions(sound)}
+                                </>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* ===== Ambience Sounds in this scene ===== */}
+        <section className="editor-section assigned-section">
+          <div className="editor-section-header">
+            <h3>Ambience Sounds ({ambienceSceneSounds.length})</h3>
+          </div>
+
+          {ambienceSceneSounds.length === 0 ? (
+            <div className="empty-item">Keine Ambience-Sounds in dieser Szene. Ziehe welche hierher.</div>
+          ) : null}
+          <div className="ambience-playlists">
+            {([
+              { key: "explore" as AmbienceType, label: "🌿 Erkunden", list: exploreAmbience },
+              { key: "combat" as AmbienceType, label: "⚔️ Kampf", list: combatAmbience },
+            ]).map((group) => {
+              const zoneId = `playlist:${group.key}`;
+              const isDragOver = dragOverZone === zoneId;
+              return (
+                <div
+                  key={group.key}
+                  className={`ambience-playlist drop-zone ${isDragOver ? "drag-over" : ""}`}
+                  {...makeDropZoneProps(zoneId, (id) => onDropSoundToPlaylist(id, group.key))}
+                >
+                  <div className="ambience-playlist-header">
+                    <span className="ambience-playlist-title">{group.label}</span>
+                    <span className="category-count">({group.list.length})</span>
+                  </div>
+                  {group.list.length === 0 ? (
+                    <div className="empty-item-empty-category">Keine Sounds – hierher ziehen</div>
+                  ) : (
+                    <ul className="sound-list-inline">
+                      {group.list.map((sound) => (
+                        <li
+                          key={sound.id}
+                          className={`sound-item-inline ${draggedSoundId === sound.id ? "dragging" : ""}`}
+                          draggable={editingSoundId !== sound.id}
+                          onDragStart={(e) => handleDragStart(e, sound)}
+                          onDragEnd={handleDragEnd}
+                        >
+                          {editingSoundId === sound.id ? (
+                            renderSoundEditInput(sound)
+                          ) : (
+                            <>
+                              <span className="sound-item-icon">{getTypeIcon(sound.type, group.key)}</span>
+                              <span className="sound-item-name">{sound.name}</span>
+                              <div className="playlist-toggle">
+                                <button
+                                  className={`playlist-btn ${group.key === "explore" ? "active" : ""}`}
+                                  onClick={() => onSetAmbiencePlaylist(sound.id, "explore")}
+                                  aria-pressed={group.key === "explore"}
+                                  title="Zu Erkunden verschieben"
+                                >
+                                  🌿
+                                </button>
+                                <button
+                                  className={`playlist-btn ${group.key === "combat" ? "active" : ""}`}
+                                  onClick={() => onSetAmbiencePlaylist(sound.id, "combat")}
+                                  aria-pressed={group.key === "combat"}
+                                  title="Zu Kampf verschieben"
+                                >
+                                  ⚔️
+                                </button>
+                              </div>
+                            </>
+                          )}
+                          <div className="sound-item-actions-inline">
+                            {editingSoundId === sound.id ? renderEditActions(sound) : (
+                              <>
+                                {renderRemoveButton(sound)}
+                                {renderStandardActions(sound)}
+                              </>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ===== Addable sounds (drop here to remove from scene) ===== */}
+        <section
+          className={`editor-section unassigned-section drop-zone ${dragOverZone === "unassigned" ? "drag-over" : ""}`}
+          {...makeDropZoneProps("unassigned", (id) => onDropSoundToUnassigned(id))}
+        >
+          <div className="editor-section-header">
+            <h3>Hinzufügbare Sounds ({addableSounds.length})</h3>
+            {draggedSoundId && sceneSounds.some(s => s.id === draggedSoundId) && (
+              <span className="drop-hint">Hierher ziehen zum Entfernen aus der Szene</span>
+            )}
+          </div>
+
+          {addableSounds.length === 0 ? (
+            <div className="empty-item">Alle Sounds sind dieser Szene bereits zugeordnet.</div>
+          ) : (
+            <div className="category-list">
+              {addableOneShotCategories.map((category) => {
+                const soundsInCat = getAddableOneShotsByCategory(category);
+                if (soundsInCat.length === 0) return null;
+                return (
+                  <div key={category} className="category-group">
+                    <div className="category-header">
+                      <span className="category-title">{category}</span>
+                      <span className="category-count">({soundsInCat.length})</span>
+                      <div className="category-actions" style={{ opacity: 0.5 }}>
+                        <span style={{ fontSize: "0.7rem", color: "#94a3b8" }}>(One-Shot)</span>
+                      </div>
+                    </div>
+                    <ul className="sound-list-inline">
+                      {soundsInCat.map((sound) => (
+                        <li
+                          key={sound.id}
+                          className={`sound-item-inline ${draggedSoundId === sound.id ? "dragging" : ""}`}
+                          draggable={editingSoundId !== sound.id}
+                          onDragStart={(e) => handleDragStart(e, sound)}
+                          onDragEnd={handleDragEnd}
+                        >
+                          <span className="sound-item-icon">{getTypeIcon(sound.type)}</span>
+                          <span className="sound-item-name">{sound.name}</span>
+                          {renderAssignedBadge(sound.sceneIds)}
+                          <span className="sound-item-type" data-type={getTypeClass(sound.type)}>{getTypeLabel(sound.type)}</span>
+                          <div className="sound-item-actions-inline">
+                            <button
+                              className="icon-btn add"
+                              onClick={(e) => { e.preventDefault(); onAssignSound(sound.id); }}
+                              title="Zur Szene hinzufügen"
+                              aria-label="Zur Szene hinzufügen"
+                            >
+                              ⊕
+                            </button>
+                            {renderStandardActions(sound)}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+
+              {addableAmbience.length > 0 && (
+                <div className="category-group">
+                  <div className="category-header">
+                    <span className="category-title">Ambience</span>
+                    <span className="category-count">({addableAmbience.length})</span>
+                    <div className="category-actions" style={{ opacity: 0.5 }}>
+                      <span style={{ fontSize: "0.7rem", color: "#94a3b8" }}>(Erkunden / Kampf)</span>
+                    </div>
+                  </div>
+                  <ul className="sound-list-inline">
+                    {addableAmbience.map((sound) => (
+                      <li
+                        key={sound.id}
+                        className={`sound-item-inline ${draggedSoundId === sound.id ? "dragging" : ""}`}
+                        draggable={editingSoundId !== sound.id}
+                        onDragStart={(e) => handleDragStart(e, sound)}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <span className="sound-item-icon">{getTypeIcon(sound.type, sound.ambienceType)}</span>
+                        <span className="sound-item-name">{sound.name}</span>
+                        {renderAssignedBadge(sound.sceneIds)}
+                        <span className="sound-item-type" data-type={getTypeClass(sound.type, sound.ambienceType)}>{getTypeLabel(sound.type, sound.ambienceType)}</span>
+                        <div className="sound-item-actions-inline">
+                          <button
+                            className="icon-btn add"
+                            onClick={(e) => { e.preventDefault(); onAssignSound(sound.id); }}
+                            title="Zur Szene hinzufügen (Standard-Playlist)"
+                            aria-label="Zur Szene hinzufügen"
+                          >
+                            ⊕
+                          </button>
+                          {renderStandardActions(sound)}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="ambience-hint-inline">
+                    Ziehe Ambience-Sounds direkt auf Erkunden oder Kampf, um die Playlist zu wählen.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

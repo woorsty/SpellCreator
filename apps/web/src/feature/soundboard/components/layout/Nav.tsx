@@ -1,6 +1,5 @@
-import React from "react";
-import type { Tab } from "../../types";
-import { TABS } from "../../types";
+import React, { useCallback } from "react";
+import { TABS, type Tab } from "../../types";
 
 interface NavProps {
   activeTab: Tab;
@@ -8,17 +7,18 @@ interface NavProps {
 }
 
 export function Nav({ activeTab, onTabChange }: NavProps) {
+  const go = useCallback((tab: Tab) => onTabChange(tab), [onTabChange]);
+
   return (
-    <nav className="nav" role="tablist">
-      {TABS.map((tab) => (
+    <nav className="nav">
+      {TABS.map((t) => (
         <button
-          key={tab.id}
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          onClick={() => onTabChange(tab.id)}
-          className={`nav-tab ${activeTab === tab.id ? "active" : ""}`}
+          key={t.id}
+          className={`nav-tab ${activeTab === t.id ? "active" : ""}`}
+          onClick={() => go(t.id)}
+          aria-pressed={activeTab === t.id}
         >
-          {tab.label}
+          {t.label}
         </button>
       ))}
     </nav>

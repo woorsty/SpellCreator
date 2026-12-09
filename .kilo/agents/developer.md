@@ -1,7 +1,7 @@
 ---
 description: Implements approved and planned software changes, writes automated tests, and follows project architecture and engineering standards.
 mode: subagent
-model: ollama/qwen2.5-coder:14b
+model: ollama-local/qwen2.5-coder:14b
 temperature: 0.1
 steps: 50
 permission:

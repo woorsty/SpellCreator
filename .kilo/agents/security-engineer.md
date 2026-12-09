@@ -1,7 +1,7 @@
 ---
 description: Performs independent security assessments, identifies vulnerabilities, evaluates trust boundaries and recommends security mitigations.
 mode: subagent
-model: ollama/qwen2.5-coder:14b
+model: ollama-local/qwen2.5-coder:14b
 temperature: 0.1
 steps: 40
 permission:

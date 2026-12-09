@@ -1,7 +1,7 @@
 ---
 description: Converts approved requirements and architecture decisions into small, actionable and verifiable implementation tasks.
 mode: subagent
-model: ollama/qwen2.5-coder:14b
+model: ollama-local/qwen2.5-coder:14b
 temperature: 0.1
 steps: 25
 permission:

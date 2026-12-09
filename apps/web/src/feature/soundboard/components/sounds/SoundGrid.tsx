@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import type { Sound } from "../../types";
 import { SoundPad } from "./SoundPad";
 
@@ -18,78 +18,81 @@ export function SoundGrid({
   activeSceneId,
   audioUrls,
   playingIds,
-  currentExploreAmbienceId,
-  currentCombatAmbienceId,
   onPlay,
   onStop,
 }: SoundGridProps) {
-  if (!activeSceneId) return null;
-
-  const sceneSounds = sounds.filter((s) => s.sceneIds?.includes(activeSceneId));
-
-  const ambiences = sceneSounds.filter((s) => s.type === "ambience");
-  const oneShots = sceneSounds.filter((s) => s.type === "oneshot");
-
-  const exploreAmbience = ambiences.find(
-    (s) => s.type === "ambience" && (s.ambienceType === "explore" || !s.ambienceType)
+  const sceneSounds = useMemo(
+    () => (activeSceneId ? sounds.filter((s) => s.sceneIds?.includes(activeSceneId)) : []),
+    [sounds, activeSceneId]
   );
-  const combatAmbience = ambiences.find(
-    (s) => s.type === "ambience" && s.ambienceType === "combat"
+
+  const oneShots = useMemo(
+    () => sceneSounds.filter((s) => s.type === "oneshot"),
+    [sceneSounds]
   );
+
+  const groupedOneShots = useMemo(() => {
+    const groups = new Map<string, Sound[]>();
+    oneShots.forEach((sound) => {
+      const category = sound.category || "Allgemein";
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category)!.push(sound);
+    });
+    return groups;
+  }, [oneShots]);
+
+  if (!activeSceneId) {
+    return null;
+  }
+
+  if (sceneSounds.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-icon"></div>
+        <h2 className="empty-title">Noch keine Sounds</h2>
+        <p className="empty-desc">
+          Importiere One-Shot-Sounds ueber den Einstellungen-Tab.
+        </p>
+      </div>
+    );
+  }
+
+  if (groupedOneShots.size === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-icon"></div>
+        <h2 className="empty-title">Keine One-Shots in dieser Szene</h2>
+        <p className="empty-desc">
+          Weise Sounds dieser Szene zu oder importiere neue.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="soundboard">
-      <section className="panel ambience-panel">
-        <h2>Ambience</h2>
-        <div className="ambience-row">
-          <div className="ambience-slot explore">
-            <h3>Erkunden</h3>
-            {exploreAmbience && (
-              <SoundPad
-                sound={exploreAmbience}
-                isPlaying={currentExploreAmbienceId === exploreAmbience.id}
-                audioUrl={audioUrls.get(exploreAmbience.id) ?? null}
-                onPlay={onPlay}
-                onStop={onStop}
-              />
-            )}
-            {!exploreAmbience && <div className="empty-slot">Kein Erkunden-Sound</div>}
-          </div>
-          <div className="ambience-slot combat">
-            <h3>Kampf</h3>
-            {combatAmbience && (
-              <SoundPad
-                sound={combatAmbience}
-                isPlaying={currentCombatAmbienceId === combatAmbience.id}
-                audioUrl={audioUrls.get(combatAmbience.id) ?? null}
-                onPlay={onPlay}
-                onStop={onStop}
-              />
-            )}
-            {!combatAmbience && <div className="empty-slot">Kein Kampf-Sound</div>}
-          </div>
-        </div>
-      </section>
-
-      <section className="panel oneshot-panel">
-        <h2>One-Shots</h2>
-        {oneShots.length === 0 ? (
-          <div className="empty-state">Keine One-Shots in dieser Szene</div>
-        ) : (
+    <div className="soundboard-view">
+      {Array.from(groupedOneShots.entries()).map(([category, soundsInCat]) => (
+        <section key={category} className="pad-section">
+          <h3 className="section-title">
+            {category} ({soundsInCat.length})
+          </h3>
           <div className="sound-grid">
-            {oneShots.map((sound) => (
-              <SoundPad
-                key={sound.id}
-                sound={sound}
-                isPlaying={playingIds.has(sound.id)}
-                audioUrl={audioUrls.get(sound.id) ?? null}
-                onPlay={onPlay}
-                onStop={onStop}
-              />
-            ))}
+            {soundsInCat.map((sound) => {
+              const isPlaying = playingIds.has(sound.id);
+              return (
+                <SoundPad
+                  key={sound.id}
+                  sound={sound}
+                  isPlaying={isPlaying}
+                  audioUrl={audioUrls.get(sound.id) ?? null}
+                  onPlay={onPlay}
+                  onStop={onStop}
+                />
+              );
+            })}
           </div>
-        )}
-      </section>
+        </section>
+      ))}
     </div>
   );
 }

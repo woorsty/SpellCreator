@@ -1,7 +1,7 @@
 ---
 description: Evaluates software architecture, technical designs, dependencies, risks and trade-offs, and documents architecture decisions.
 mode: subagent
-model: ollama/qwen2.5-coder:14b
+model: ollama-local/qwen2.5-coder:14b
 temperature: 0.1
 steps: 30
 permission:
