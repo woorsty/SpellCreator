@@ -1,5 +1,5 @@
-import React, { useEffect, useReducer } from "react";
-import { useParams } from "react-router";
+import React, { useEffect, useReducer, useState } from "react";
+import { useNavigate, useParams } from "react-router";
 import { Translator } from "@repo/i18n";
 import { CharacterService, CharacterSheet } from "@repo/domain";
 import "./CharacterSheetView.css";
@@ -18,6 +18,9 @@ import { SpellsCard } from "./card/SpellsCard";
 import { Textarea } from "../../ui/Textarea";
 import { FeatureList } from "./ui/FeatureList";
 import { Card } from "../../ui/Card";
+import { Button } from "../../ui/Button";
+import { CharacterEditDialog } from "../../../feature/combat/components/CharacterEditDialog";
+import { CreatureApi } from "../../../api/creature-api";
 import { API_BASE } from "../../../api/base";
 
 const initialState = {
@@ -26,14 +29,16 @@ const initialState = {
 
 export const CharacterSheetView: React.FC = () => {
   const [state, dispatch] = useReducer(characterReducer, initialState);
+  const [isEditing, setIsEditing] = useState(false);
   const params = useParams();
+  const navigate = useNavigate();
 
   const character = state.character;
   useEffect(() => {
     if (!character) return;
 
     const timeout = setTimeout(() => {
-      CharacterService.saveCharacter(character);
+      CharacterService.saveCharacter(character, API_BASE);
     }, 300);
 
     return () => clearTimeout(timeout);
@@ -48,6 +53,22 @@ export const CharacterSheetView: React.FC = () => {
       field: field as keyof CharacterSheet,
       value,
     });
+  };
+
+  const handleCharacterSaved = async (savedCharacter: CharacterSheet) => {
+    const previousName = character?.name;
+    dispatch({ type: "INIT_CHARACTER", character: savedCharacter });
+    if (previousName && savedCharacter.name !== previousName) {
+      // Character was renamed while editing: remove the old file so the
+      // character does not appear twice in the list.
+      try {
+        await CreatureApi.deleteCharacter(previousName);
+      } catch {
+        // Saving under the new name already succeeded; a leftover old
+        // file can be removed manually from the character list.
+      }
+      navigate(`/character/show/${encodeURIComponent(savedCharacter.name)}`);
+    }
   };
 
   useEffect(() => {
@@ -72,6 +93,18 @@ export const CharacterSheetView: React.FC = () => {
 
   return (
     <div className="sheet">
+      <div className="flex justify-end mb-2">
+        <Button type="button" variant="primary" onClick={() => setIsEditing(true)}>
+          Charakter bearbeiten
+        </Button>
+      </div>
+      {isEditing && (
+        <CharacterEditDialog
+          character={character}
+          onClose={() => setIsEditing(false)}
+          onSaved={handleCharacterSaved}
+        />
+      )}
       <div className="top">
         <div className="grid-2">
           <BasicInfoCard

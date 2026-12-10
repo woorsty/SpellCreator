@@ -663,6 +663,7 @@ export const de = {
     radiant: "Strahlend",
     poison: "Gift",
     psychic: "Psychisch",
+    energy: "Energie",
   },
   spell_school: {
     abjuration: "Bannmagie",

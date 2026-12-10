@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router";
 import { CharacterSheet } from "@repo/domain";
 import { Translator } from "@repo/i18n";
 import { CharacterCreationStep } from "../../../feature/character/character-creator-steps";
@@ -7,6 +8,22 @@ import { useCharacterEditor } from "../../../feature/character/useCharacterEdito
 import { CharacterService } from "@repo/domain";
 import { Button } from "../../ui/Button";
 import { CharacterPreview } from "./CharacterPreview";
+import { CreatureApi } from "../../../api/creature-api";
+
+const STEPS = Object.values(CharacterCreationStep).filter(
+  (v): v is CharacterCreationStep => typeof v === "number",
+);
+
+async function characterExists(name: string): Promise<boolean> {
+  try {
+    const characters = await CreatureApi.listCreatures();
+    return characters.some((character) => character.name === name);
+  } catch {
+    // If existence cannot be determined, proceed with saving; a failed
+    // save is reported to the user instead of silently blocking it.
+    return false;
+  }
+}
 
 // -----------------------------
 // Component
@@ -14,16 +31,37 @@ import { CharacterPreview } from "./CharacterPreview";
 
 export default function CharacterCreator() {
   const translator = new Translator("characterCreator");
+  const navigate = useNavigate();
   const { character, step, setStep, updateField, save } = useCharacterEditor(
     CharacterService.getEmptyCharacter(),
   );
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  function submitCharacter() {
-    const shouldOverwrite = window.confirm(
-      translator.translate(".overwrite_character"),
-    );
-    if (shouldOverwrite) {
-      void save();
+  const stepIndex = STEPS.indexOf(step);
+  const previousStep = stepIndex > 0 ? STEPS[stepIndex - 1] : undefined;
+  const nextStep =
+    stepIndex >= 0 && stepIndex < STEPS.length - 1
+      ? STEPS[stepIndex + 1]
+      : undefined;
+
+  async function submitCharacter() {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const exists = await characterExists(character.name);
+      if (
+        exists &&
+        !window.confirm(translator.translate(".overwrite_character"))
+      ) {
+        return;
+      }
+      await save();
+      navigate("/character/show");
+    } catch (err) {
+      setSaveError((err as Error).message || "Fehler beim Speichern");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -48,9 +86,7 @@ export default function CharacterCreator() {
       {/* NAV */}
       <aside style={styles.card}>
         <h2>{translator.translate(".title")}</h2>
-        {Object.values(CharacterCreationStep)
-          .filter((v): v is CharacterCreationStep => typeof v === "number")
-          .map((s, i) => (
+        {STEPS.map((s, i) => (
             <div
               key={i}
               onClick={() => setStep(s)}
@@ -64,13 +100,61 @@ export default function CharacterCreator() {
               )}
             </div>
           ))}
-        <Button variant="primary" onClick={() => submitCharacter()}>
-          {translator.translate(".submit")}
+        <Button
+          variant="primary"
+          onClick={() => void submitCharacter()}
+          disabled={saving}
+        >
+          {saving ? "Speichere…" : translator.translate(".submit")}
         </Button>
+        {saveError && (
+          <p role="alert" style={{ color: "#f87171" }}>
+            {saveError}
+          </p>
+        )}
       </aside>
 
       {/* MAIN */}
-      <main style={styles.card}>{renderCurrentStep()}</main>
+      <main style={styles.card}>
+        {renderCurrentStep()}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            marginTop: 16,
+            paddingTop: 12,
+            borderTop: "1px solid #4b4f57",
+          }}
+        >
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={previousStep === undefined}
+            onClick={() => previousStep !== undefined && setStep(previousStep)}
+          >
+            Zurück
+          </Button>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate("/character/show")}
+            >
+              Abbrechen
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              disabled={nextStep === undefined}
+              onClick={() => nextStep !== undefined && setStep(nextStep)}
+            >
+              Weiter
+            </Button>
+          </div>
+        </div>
+      </main>
 
       {/* PREVIEW */}
       <CharacterPreview character={character} />

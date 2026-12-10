@@ -1,7 +1,7 @@
 ---
 description: Independently reviews code changes for correctness, maintainability, reliability, architectural consistency and potential defects.
 mode: subagent
-model: ollama-local/qwen2.5-coder:14b
+model: ollama-local/qwen3:14b
 temperature: 0.1
 steps: 35
 permission:

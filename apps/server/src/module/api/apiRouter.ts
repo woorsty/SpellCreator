@@ -344,13 +344,51 @@ router.get("/characters/:name", (req, res) => {
 });
 
 router.post("/characters/:name", (req, res) => {
-  const character = JSON.stringify(req.body, null, 2);
-  fs.writeFileSync(
-    CHARACTERS_PATH + "/" + req.params.name + ".json",
-    character,
-  );
+  try {
+    const nameParam = req.params.name;
+    const name = Array.isArray(nameParam) ? nameParam[0] : nameParam;
+    // Same guard as DELETE /characters/:name: only plain file names may
+    // leave the characters directory via path traversal.
+    if (!name || name.includes("/") || name.includes("\\") || name.includes("..")) {
+      res.status(400).json({ error: "Ungültiger Charaktername" });
+      return;
+    }
+    // The characters directory may not exist yet (e.g. fresh deployment).
+    fs.mkdirSync(CHARACTERS_PATH, { recursive: true });
+    const character = JSON.stringify(req.body, null, 2);
+    fs.writeFileSync(path.join(CHARACTERS_PATH, `${name}.json`), character);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Fehler beim Speichern des Charakters" });
+  }
+});
 
-  res.json({ ok: true });
+router.delete("/characters/:name", (req, res) => {
+  try {
+    const nameParam = req.params.name;
+    const name = Array.isArray(nameParam) ? nameParam[0] : nameParam;
+    // Nur einfache Dateinamen zulassen, damit der Name das Charakter-
+    // Verzeichnis nicht verlassen kann (Path Traversal).
+    if (!name || name.includes("/") || name.includes("\\") || name.includes("..")) {
+      res.status(400).json({ error: "Ungültiger Charaktername" });
+      return;
+    }
+    const filePath = path.resolve(CHARACTERS_PATH, `${name}.json`);
+    if (!filePath.startsWith(path.resolve(CHARACTERS_PATH) + path.sep)) {
+      res.status(400).json({ error: "Ungültiger Charaktername" });
+      return;
+    }
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({ error: "Charakter nicht gefunden" });
+      return;
+    }
+    fs.unlinkSync(filePath);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Fehler beim Löschen des Charakters" });
+  }
 });
 
 router.get("/characters/:id", (req, res) => {

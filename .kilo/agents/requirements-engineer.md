@@ -1,7 +1,7 @@
 ---
 description: Analyzes feature requests and bug reports, identifies ambiguities, defines testable acceptance criteria, and documents requirements.
 mode: subagent
-model: ollama-local/qwen2.5-coder:14b
+model: ollama-local/qwen3:14b
 temperature: 0.1
 steps: 25
 permission:

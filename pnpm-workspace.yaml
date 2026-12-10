@@ -4,7 +4,7 @@ packages:
 allowBuilds:
   core-js: true
   esbuild: true
-  fsevents: set this to true or false
+  fsevents: false
 pnpm:
   neverBuiltDependencies: [] # Optional: Falls du Dinge explizit verbieten willst
   onlyBuiltDependencies:

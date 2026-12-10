@@ -1,7 +1,7 @@
 ---
 description: Coordinates the complete software engineering lifecycle and delegates work to specialist agents.
 mode: primary
-model: ollama-local/qwen2.5-coder:14b
+model: ollama-local/qwen3:14b
 temperature: 0.1
 steps: 40
 permission:

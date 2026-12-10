@@ -4,6 +4,7 @@ import { CharacterService } from "@repo/domain";
 import { CharacterCreationStep } from "./character-creator-steps";
 import { characterCreationReducer } from "./characterCreator.reducer";
 import type { State } from "./characterCreator.types";
+import { API_BASE } from "../../api/base";
 
 export type CharacterEditor = {
   character: CharacterSheet;
@@ -43,7 +44,7 @@ export function useCharacterEditor(
 
   const save = useCallback(async () => {
     CharacterService.calculateParameters(state.character);
-    await CharacterService.saveCharacter(state.character);
+    await CharacterService.saveCharacter(state.character, API_BASE);
     return state.character;
   }, [state.character]);
 

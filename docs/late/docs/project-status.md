@@ -4,15 +4,33 @@
 
 **Status:** In Progress
 
-**Current Phase:** Feature Implementation - Soundboard Rework (BagBard replication) - Complete
+**Current Phase:** Feature Implementation - Character deletion - Complete
 
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-10
 
 ## Project Overview
 
 SpellCreator is a DnD application for managing and supporting tabletop roleplaying sessions. The Soundboard module allows users to play ambient sounds and one-shot sound effects organized by scenes, replicated from the BagBard reference project (Pocket Bard style).
 
 ## Completed Work
+
+- Character deletion (2026-12-10):
+  - `DELETE /api/characters/:name` in `apps/server/src/module/api/apiRouter.ts` (404 if missing, 400 on path traversal, file `<name>.json` under `data/characters` is removed)
+  - Lösch-Button mit Bestätigungsdialog in `CharacterSheetList.tsx` (`/character/show`), Eintrag wird nach Erfolg aus der Liste entfernt, Fehlertext bei Fehlschlag; neuer `CreatureApi.deleteCharacter` in `creature-api.ts`
+  - Listenansicht erweitert (2026-12-10): Löschen-Button am rechten Rand der Karte; pro Charakter werden Volk, Klasse/Unterklasse, Hintergrund sowie Stufe, TP (inkl. temporärer TP), RK, Initiative, EP und Gesinnung angezeigt (übersetzt via `@repo/i18n`, fehlende Felder älterer Charaktere werden ausgelassen); Charaktere werden per wiederverwendeter `FolderGroups`-Komponente nach ihrem `folder`-Feld gruppiert dargestellt (Ordner-Abschnitte auf-/zuklappbar, Charaktere ohne Ordner ungruppiert oben), kein Ordner-Text in der Wertezeile; Tests auf 10 Fälle erweitert, alle grün
+  - Vollständige Bearbeitung in Detailansicht (2026-12-10): Neuer Button „Charakter bearbeiten“ in `CharacterSheetView` (`/character/show/:name`) öffnet den bestehenden `CharacterEditDialog` (alle Creator-Schritte: Basisinfos inkl. Name/Ordner/Klasse/Volk/Hintergrund, Attribute, Ausrüstung, Angriffe, Zauber, Hintergrund, Talente) mit Abbrechen/Speichern; bei Umbenennung wird die alte Datei gelöscht und zur neuen Detailansicht navigiert; bestehende Quick-Edit-Felder der Detailansicht (Autosave) unverändert; 3 neue Tests in `CharacterSheetView.test.tsx`, alle grün
+  - Charakter-Erstellung überarbeitet (2026-12-10):
+    - Fuß-Navigation in `CharacterCreator`: „Weiter“ zur nächsten Seite, „Zurück“ zur vorherigen Seite (deaktiviert auf erster/letzter Seite), „Abbrechen“ zurück zur Charakterübersicht; Schritt-Index aus Enum abgeleitet (`BASIC_INFO = 0` ist falsy — Vergleich gegen `undefined` nötig)
+    - Schadensart „Energie“ ergänzt: `DamageType.ENERGY = "energy"` in `@repo/domain`, Übersetzung `damage_type.energy: "Energie"` in `@repo/i18n`; Auswahl in `AttacksTab` automatisch über Enum übernommen
+    - Speichern repariert: `CharacterService.saveCharacter`/`checkIfCharacterExists` in `@repo/domain` nahmen keine API-Basis entgegen und sendeten relativ an den falschen Origin (im Produktiv-Build ohne Vite-Proxy wirkungslos, lokal durch Proxy maskiert) und kodierten den Namen nicht; jetzt optionaler `baseUrl`-Parameter + `encodeURIComponent`, alle Web-Aufrufer (`useCharacterEditor`, `CharacterSheetView`-Autosave, `combatStore`) übergeben `API_BASE`
+    - Server `POST /api/characters/:name`: erstellt `data/characters` bei Bedarf (`mkdirSync recursive`), Path-Traversal-Guard wie bei DELETE, JSON-Fehlerrückgabe (500/400) statt HTML-Fehler
+    - Overwrite-Abfrage nur noch, wenn ein Charakter mit gleichem Namen bereits existiert (Prüfung über `CreatureApi.listCreatures`); beim Speichern Fehleranzeige im Creator; nach erfolgreichem „Fertig“ Wechsel zur Charakterübersicht (`/character/show`)
+    - Neue Tests: `CharacterCreator.test.tsx` (7), `AttacksTab.test.tsx` (1), `character-service.test.ts` in @repo/domain (3), 2 neue Server-POST-Tests in `apiRouter.test.ts` — alle grün; Server-Suite 33/33 grün, Web-Suite 115 bestanden (5 vorbestehende ConditionBadge-Fehler)
+  - Tests: 4 neue Web-Tests (`CharacterSheetList.test.tsx`), 3 neue Server-Tests (`apiRouter.test.ts`) – alle grün; Server-Suite gesamt 31/31 grün
+  - `pnpm run build` und `npm run build`: erfolgreich (Exit 0)
+  - `pnpm-workspace.yaml`: Platzhalter `fsevents: set this to true or false` durch `false` ersetzt
+  - Web-Suite gesamt: 98 bestanden, 5 vorbestehende ConditionBadge-Fehler (s. Open Issues)
+  - Hinweis: Kein echtes Deploy auf den Raspberry Pi ausgeführt (nur Build verifiziert); unabhängiges Code-Review NOT RUN (Subagent-Modell `ollama-local/qwen2.5-coder:14b` nicht verfügbar)
 
 - Soundboard reworked to match BagBard exactly:
   - SoundboardApp.tsx: main app, real audio URLs via `audioUrls.get(id)`, no EventTarget
@@ -34,11 +52,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Soundboard rework complete
+- Character deletion complete; awaiting independent code review before merge
 
 ## Next Steps
 
-- Code review of soundboard changes before merging to main
+- Independent code review of character deletion (and soundboard) before merging to main
+- Optional follow-up: delete button also on character detail view (`/character/show/:name`) with redirect to list
 - Potential follow-up: volume slider per sound pad
 - Potential follow-up: sound pad long-press context menu
 
@@ -46,6 +65,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 - ConditionBadge tests failing (pre-existing, unrelated to soundboard): text format changed from "3r" to "3⌛"
 - @testing-library/jest-dom type definitions missing (pre-existing, affects `packages/i18n` build but not `apps/web`)
+- `pnpm -r exec tsc -b` fails with 4 pre-existing errors in untouched server code (`apiRouter.ts:33` TS2742 `uploadMonsterImage`, `AutomationEngine.ts:245`, `combatService.ts:662`); `pnpm run build` (esbuild + web `tsc -b`) passes
 
 ## Important Decisions
 
@@ -64,6 +84,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 ## Notes for the Next Session
 
 - Soundboard branch: feature/soundboard-rework
+- Character deletion: `DELETE /api/characters/:name` (apiRouter.ts), UI in `CharacterSheetList.tsx` + `CreatureApi.deleteCharacter` (creature-api.ts); tests in `CharacterSheetList.test.tsx` and `apiRouter.test.ts`; build verified, not deployed to Pi, independent review still outstanding
 - All soundboard files are in apps/web/src/feature/soundboard/
 - 28 soundboard unit tests pass, type check clean, web build successful
 - Ready for code review before merging to main

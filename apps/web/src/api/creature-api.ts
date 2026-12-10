@@ -15,4 +15,12 @@ export const CreatureApi = {
       await fetch(`${API_BASE}/api/characters`),
     );
   },
+
+  async deleteCharacter(name: string): Promise<void> {
+    await json<{ ok: boolean }>(
+      await fetch(`${API_BASE}/api/characters/${encodeURIComponent(name)}`, {
+        method: "DELETE",
+      }),
+    );
+  },
 };

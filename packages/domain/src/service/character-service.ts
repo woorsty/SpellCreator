@@ -12,14 +12,17 @@ import { AllSpecies, CreatureSize, SPECIES } from "../model/species";
 import { AttributeService } from "./attribute-service";
 
 export class CharacterService {
-  public static async saveCharacter(character: CharacterSheet) {
-    const response = await fetch(`/api/characters/${character.name}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+  public static async saveCharacter(character: CharacterSheet, baseUrl = "") {
+    const response = await fetch(
+      `${baseUrl}/api/characters/${encodeURIComponent(character.name)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(character),
       },
-      body: JSON.stringify(character),
-    });
+    );
 
     if (!response.ok) {
       throw new Error("Fehler beim Speichern");
@@ -83,11 +86,16 @@ export class CharacterService {
     }
   }
 
-  public static async checkIfCharacterExists(character: CharacterSheet) {
-    const response = await fetch("/api/characters/" + character.name, {
-      method: "head",
-    });
-    console.log(response);
+  public static async checkIfCharacterExists(
+    character: CharacterSheet,
+    baseUrl = "",
+  ) {
+    const response = await fetch(
+      `${baseUrl}/api/characters/${encodeURIComponent(character.name)}`,
+      {
+        method: "head",
+      },
+    );
     return response.json();
   }
 

@@ -12,4 +12,5 @@ export enum DamageType {
   RADIANT = "radiant",
   POISON = "poison",
   PSYCHIC = "psychic",
+  ENERGY = "energy",
 }

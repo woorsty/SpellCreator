@@ -24,6 +24,7 @@ let tmpDir: string;
 let CUSTOM_DIR: string;
 let IMAGES_DIR: string;
 let DEFAULT_DIR: string;
+let CHARACTERS_DIR: string;
 
 function createApp() {
   const app = express();
@@ -33,7 +34,7 @@ function createApp() {
 }
 
 async function cleanupDirs() {
-  for (const dir of [CUSTOM_DIR, IMAGES_DIR, DEFAULT_DIR]) {
+  for (const dir of [CUSTOM_DIR, IMAGES_DIR, DEFAULT_DIR, CHARACTERS_DIR]) {
     await fs.rm(dir, { recursive: true, force: true });
     await fs.mkdir(dir, { recursive: true });
   }
@@ -59,6 +60,7 @@ describe("Monster image upload API", () => {
     CUSTOM_DIR = path.join(tmpDir, "data/monsters/custom");
     IMAGES_DIR = path.join(tmpDir, "data/monsters/images");
     DEFAULT_DIR = path.join(tmpDir, "data/monsters/default");
+    CHARACTERS_DIR = path.join(tmpDir, "data/characters");
     apiRouter = (await import("./apiRouter")).default;
   });
 
@@ -225,5 +227,66 @@ describe("Monster image upload API", () => {
       .post(`/api/monsters/${name}/image`)
       .attach("image", textBuffer, "test.txt")
       .expect(400);
+  });
+  it("should_delete_character_file_when_name_exists", async () => {
+    await fs.mkdir(CHARACTERS_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(CHARACTERS_DIR, "Aria.json"),
+      JSON.stringify({ name: "Aria" }),
+    );
+
+    const response = await supertest(app)
+      .delete("/api/characters/Aria")
+      .expect(200);
+
+    expect(response.body.ok).toBe(true);
+    const files = await fs.readdir(CHARACTERS_DIR);
+    expect(files).toEqual([]);
+  });
+
+  it("should_return_404_when_character_does_not_exist", async () => {
+    const response = await supertest(app)
+      .delete("/api/characters/Unbekannt")
+      .expect(404);
+
+    expect(response.body.error).toBe("Charakter nicht gefunden");
+  });
+
+  it("should_not_delete_files_outside_characters_dir_via_path_traversal", async () => {
+    const secretPath = path.join(tmpDir, "data/secret.json");
+    await fs.mkdir(path.dirname(secretPath), { recursive: true });
+    await fs.writeFile(secretPath, JSON.stringify({ secret: true }));
+
+    await supertest(app)
+      .delete("/api/characters/..%2Fsecret")
+      .expect(400);
+
+    await expect(fs.readFile(secretPath, "utf-8")).resolves.toContain("secret");
+  });
+
+  it("should_create_characters_directory_and_save_character_when_posting", async () => {
+    await fs.rm(CHARACTERS_DIR, { recursive: true, force: true });
+
+    const response = await supertest(app)
+      .post("/api/characters/Aria")
+      .send({ name: "Aria", level: 3 })
+      .expect(200);
+
+    expect(response.body.ok).toBe(true);
+    const saved = JSON.parse(
+      await fs.readFile(path.join(CHARACTERS_DIR, "Aria.json"), "utf-8"),
+    );
+    expect(saved).toEqual({ name: "Aria", level: 3 });
+  });
+
+  it("should_reject_path_traversal_name_when_posting_character", async () => {
+    await supertest(app)
+      .post("/api/characters/..%2Fpost-secret")
+      .send({ name: "post-secret" })
+      .expect(400);
+
+    await expect(
+      fs.access(path.join(tmpDir, "data/post-secret.json")),
+    ).rejects.toThrow();
   });
 });

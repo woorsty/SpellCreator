@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { CombatApi } from "../../api/combat-api";
 import { CreatureApi } from "../../api/creature-api";
 import { MonsterApi } from "../../api/monster-api";
+import { API_BASE } from "../../api/base";
 import { CharacterService } from "@repo/domain";
 import type {
   CombatState,
@@ -230,7 +231,7 @@ export const useCombatStore = create<CombatStore>()(
         await MonsterApi.createMonster(monster);
       }
       for (const player of bundle.players) {
-        await CharacterService.saveCharacter(player);
+        await CharacterService.saveCharacter(player, API_BASE);
       }
       for (const encounter of bundle.encounters) {
         await CombatApi.saveEncounter(encounter);
