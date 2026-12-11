@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Translator } from "@repo/i18n";
 import { Card } from "../../../ui/Card";
 import { Label } from "../../../ui/Label";
@@ -18,11 +18,14 @@ import { LabeledNumberInput } from "../../../ui/LabeledNumberInput";
 import { LabeledInput } from "../../../ui/LabeledInput";
 import { StepProps } from "../../../../feature/character/characterCreator.types";
 import { API_BASE } from "../../../../api/base";
+import { CreatureApi } from "../../../../api/creature-api";
 
 export function BasicInfoTab({ character, updateField }: StepProps) {
   const [classes, setClasses] = useState<CharacterClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [backgrounds, setBackgrounds] = useState<Background[]>([]);
+  const [folderOptions, setFolderOptions] = useState<string[]>([]);
+  const folderListId = useId().replace(/:/g, "");
 
   function updateClass(classId: CharacterClassId) {
     const newClass = classes.find((cls) => classId === cls.id);
@@ -65,6 +68,28 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    CreatureApi.listCreatures()
+      .then((characters) => {
+        if (cancelled) return;
+        const folders = [
+          ...new Set(
+            characters
+              .map((character) => character.folder?.trim())
+              .filter((folder): folder is string => Boolean(folder)),
+          ),
+        ].sort((a, b) => a.localeCompare(b, "de"));
+        setFolderOptions(folders);
+      })
+      .catch(() => {
+        // Autocomplete is optional; typing a new folder still works.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const translator = new Translator("characterCreator.steps.basic_info");
   const selectedClass = classes.find(
     (cls) => cls.id == character.characterClass.id,
@@ -87,7 +112,13 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
           placeholder="Ordner (optional)"
           className="w-40"
           label={translator.translate(".folder")}
+          list={folderListId}
         />
+        <datalist id={folderListId}>
+          {folderOptions.map((folder) => (
+            <option key={folder} value={folder} />
+          ))}
+        </datalist>
         <LabeledNumberInput
           label={translator.translate(".level")}
           value={character.level}

@@ -119,12 +119,17 @@ export default function CharacterCreator() {
         {renderCurrentStep()}
         <div
           style={{
+            position: "sticky",
+            bottom: 0,
+            backgroundColor: "#2b2d31",
+            zIndex: 10,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             gap: 8,
             marginTop: 16,
             paddingTop: 12,
+            paddingBottom: 4,
             borderTop: "1px solid #4b4f57",
           }}
         >

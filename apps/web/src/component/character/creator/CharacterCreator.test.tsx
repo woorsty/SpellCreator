@@ -85,6 +85,15 @@ describe("CharacterCreator", () => {
     ).not.toBeNull();
   });
 
+  it("should_fix_footer_to_bottom_of_viewport", async () => {
+    renderCreator();
+
+    const backButton = await screen.findByRole("button", { name: "Zurück" });
+    const footer = backButton.parentElement as HTMLElement;
+    expect(footer.style.position).toBe("sticky");
+    expect(footer.style.bottom).not.toBe("");
+  });
+
   it("should_go_to_next_step_when_weiter_clicked_and_back_when_zurueck_clicked", async () => {
     renderCreator();
 
