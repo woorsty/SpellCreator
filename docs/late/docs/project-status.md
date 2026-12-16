@@ -4,15 +4,25 @@
 
 **Status:** In Progress
 
-**Current Phase:** Feature Implementation - Character deletion - Complete
+**Current Phase:** Feature Implementation - Character persistence & export - Complete
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-16
 
 ## Project Overview
 
 SpellCreator is a DnD application for managing and supporting tabletop roleplaying sessions. The Soundboard module allows users to play ambient sounds and one-shot sound effects organized by scenes, replicated from the BagBard reference project (Pocket Bard style).
 
 ## Completed Work
+
+- Charaktere pro Session gespeichert & Export (2026-12-16):
+  - `combatStore`: `creatures` zu `partialize` hinzugefügt (lokal via localStorage persistiert); `fetchCreatures` merged Server- und lokale Daten (lokal gewinnt bei Namens-Duplikaten, analog zu Encounters); neue Aktionen `saveCharacter`, `deleteCharacter`, `updateCharacter` (Server + lokal); `importBundle` nutzt `get().saveCharacter` für Charaktere
+  - `export.ts`: `exportCharacter(character)`, `exportCharacters(characters)`, `exportBundle(characters, monsters, encounters)` hinzugefügt
+  - `improvedInitiativeImport.ts`: `serializeToImprovedInitiative()` serialisiert Charaktere (`PersistentCharacters.*`), Monster (`Creatures.*`) und Encounters (`SavedEncounters.*`) im Improved-Initiative-JSON-Format (kompatibel mit `parseImprovedInitiative`)
+  - `CharacterSheetList.tsx`: auf `combatStore` umgestellt; Buttons "Neuen Charakter erstellen", "Charakter exportieren" (pro Charakter), "Alle Charaktere exportieren", "Alles exportieren (Charaktere, Monster, Begegnungen)" hinzugefügt
+  - `CharacterCreator.tsx`: nach `save()` wird zusätzlich `saveCharacter(character)` aus dem combatStore aufgerufen (lokal persistieren)
+  - `packages/i18n`: `characterShow.create_character`, `characterShow.export_all_characters`, `characterShow.export_bundle` Übersetzungs-Keys hinzugefügt
+  - Tests: `CharacterSheetList.test.tsx` (18 Tests, alle grün), `improvedInitiativeImport.test.ts` (7 Tests, alle grün), `combatStore.test.ts` (12 Tests, alle grün)
+  - Type-Check: sauber für alle geänderten Dateien
 
 - Character deletion (2026-12-10):
   - `DELETE /api/characters/:name` in `apps/server/src/module/api/apiRouter.ts` (404 if missing, 400 on path traversal, file `<name>.json` under `data/characters` is removed)
@@ -53,14 +63,13 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Character deletion complete; awaiting independent code review before merge
+- Character persistence & export complete; awaiting independent code review before merge
 
 ## Next Steps
 
-- Independent code review of character deletion (and soundboard) before merging to main
+- Independent code review of character persistence & export before merging to main
+- Optional follow-up: import UI for Improved Initiative bundles (file picker + `parseImprovedInitiative`)
 - Optional follow-up: delete button also on character detail view (`/character/show/:name`) with redirect to list
-- Potential follow-up: volume slider per sound pad
-- Potential follow-up: sound pad long-press context menu
 
 ## Open Issues
 

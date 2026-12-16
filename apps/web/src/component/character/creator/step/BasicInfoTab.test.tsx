@@ -1,6 +1,12 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  cleanup,
+} from "@testing-library/react";
 import { CharacterService } from "@repo/domain";
 import { BasicInfoTab } from "./BasicInfoTab";
 
@@ -19,7 +25,7 @@ describe("BasicInfoTab folder autocomplete", () => {
 
   beforeEach(() => {
     document.body.innerHTML = "";
-    updateField = vi.fn();
+    updateField = vi.fn((field: string, value: any) => {});
     fetchMock = vi.fn(async (url: string) => {
       const target = String(url);
       if (target.includes("/api/classes")) return jsonResponse([]);
@@ -61,9 +67,9 @@ describe("BasicInfoTab folder autocomplete", () => {
     const datalist = document.querySelector("datalist");
     expect(datalist).not.toBeNull();
     expect(input.getAttribute("list")).toBe(datalist?.id);
-    const values = Array.from(
-      datalist?.querySelectorAll("option") ?? [],
-    ).map((option) => option.getAttribute("value"));
+    const values = Array.from(datalist?.querySelectorAll("option") ?? []).map(
+      (option) => option.getAttribute("value"),
+    );
     expect(values).toEqual(["Alte PCs", "Brudis"]);
   });
 

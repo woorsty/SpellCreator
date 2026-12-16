@@ -81,6 +81,14 @@ type CombatStore = {
   saveEncounter: (encounter: Encounter) => Promise<void>;
   deleteEncounter: (id: string) => Promise<void>;
 
+  /** Character persistence (local-first, server-sync) */
+  saveCharacter: (character: CharacterSheet) => Promise<void>;
+  deleteCharacter: (name: string) => Promise<void>;
+  updateCharacter: (
+    name: string,
+    patch: Partial<CharacterSheet>,
+  ) => Promise<void>;
+
   importBundle: (bundle: ImprovedInitiativeImport) => Promise<void>;
 
   updateCurrentCombat: (combat: CombatState) => void;
@@ -112,8 +120,19 @@ export const useCombatStore = create<CombatStore>()(
   fetchCreatures: async () => {
     set({ creaturesLoading: true, creaturesError: null });
     try {
-      const creatures = await CreatureApi.listCreatures();
-      set({ creatures, creaturesLoading: false });
+      const serverCreatures = await CreatureApi.listCreatures();
+      set((state) => {
+        // Merge server creatures with locally persisted ones (local wins on name match).
+        const byName = new Map<string, CharacterSheet>();
+        for (const c of serverCreatures) byName.set(c.name, c);
+        for (const c of state.creatures) byName.set(c.name, c);
+        return {
+          creatures: [...byName.values()].sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+          creaturesLoading: false,
+        };
+      });
     } catch (err) {
       set({
         creaturesError: (err as Error).message,
@@ -166,12 +185,52 @@ export const useCombatStore = create<CombatStore>()(
   deleteMonster: async (name) => {
     try {
       await MonsterApi.deleteMonster(name);
-      set((state) => ({
-        monsters: state.monsters.filter((m) => m.name !== name),
-      }));
-    } catch (err) {
-      set({ error: (err as Error).message });
+    } catch {
+      // Ignore server errors; local delete still happens
     }
+    set((state) => ({
+      monsters: state.monsters.filter((m) => m.name !== name),
+    }));
+  },
+
+  saveCharacter: async (character) => {
+    try {
+      await CharacterService.saveCharacter(character, API_BASE);
+    } catch {
+      // Server unreachable; character is still persisted locally below.
+    }
+    set((state) => ({
+      creatures: [
+        ...state.creatures.filter((c) => c.name !== character.name),
+        character,
+      ],
+    }));
+  },
+
+  deleteCharacter: async (name) => {
+    try {
+      await CreatureApi.deleteCharacter(name);
+    } catch {
+      // Ignore server errors; local delete still happens
+    }
+    set((state) => ({
+      creatures: state.creatures.filter((c) => c.name !== name),
+    }));
+  },
+
+  updateCharacter: async (name, patch) => {
+    const existing = get().creatures.find((c) => c.name === name);
+    if (!existing) return;
+    try {
+      await CharacterService.saveCharacter({ ...existing, ...patch }, API_BASE);
+    } catch {
+      // Server unreachable; local update still happens below.
+    }
+    set((state) => ({
+      creatures: state.creatures.map((c) =>
+        c.name === name ? { ...c, ...patch } : c,
+      ),
+    }));
   },
 
   fetchEncounters: async () => {
@@ -231,7 +290,7 @@ export const useCombatStore = create<CombatStore>()(
         await MonsterApi.createMonster(monster);
       }
       for (const player of bundle.players) {
-        await CharacterService.saveCharacter(player, API_BASE);
+        await get().saveCharacter(player);
       }
       for (const encounter of bundle.encounters) {
         await CombatApi.saveEncounter(encounter);
@@ -591,6 +650,7 @@ export const useCombatStore = create<CombatStore>()(
       partialize: (state) => ({
         currentCombat: state.currentCombat,
         encounters: state.encounters,
+        creatures: state.creatures,
         conditionAppliedAt: state.conditionAppliedAt,
       }),
     },

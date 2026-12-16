@@ -9,6 +9,7 @@ import { CharacterService } from "@repo/domain";
 import { Button } from "../../ui/Button";
 import { CharacterPreview } from "./CharacterPreview";
 import { CreatureApi } from "../../../api/creature-api";
+import { useCombatStore } from "../../../feature/combat/combatStore";
 
 const STEPS = Object.values(CharacterCreationStep).filter(
   (v): v is CharacterCreationStep => typeof v === "number",
@@ -32,6 +33,7 @@ async function characterExists(name: string): Promise<boolean> {
 export default function CharacterCreator() {
   const translator = new Translator("characterCreator");
   const navigate = useNavigate();
+  const saveCharacter = useCombatStore((state) => state.saveCharacter);
   const { character, step, setStep, updateField, save } = useCharacterEditor(
     CharacterService.getEmptyCharacter(),
   );
@@ -57,6 +59,8 @@ export default function CharacterCreator() {
         return;
       }
       await save();
+      // Persistiere auch lokal im combatStore (pro-Session-Speicherung).
+      await saveCharacter(character);
       navigate("/character/show");
     } catch (err) {
       setSaveError((err as Error).message || "Fehler beim Speichern");

@@ -1,6 +1,7 @@
 import {
   CharacterService,
   DamageType,
+  type ActionEntry,
   type CharacterSheet,
   type Combatant,
   type Encounter,
@@ -47,6 +48,9 @@ type IiStatBlock = {
   Description?: string;
   Player?: string;
   ImageURL?: string;
+  Version?: string;
+  CustomFields?: unknown[];
+  LastUpdateMs?: number;
 };
 
 type IiCreature = IiStatBlock;
@@ -314,4 +318,212 @@ export function parseImprovedInitiative(
   }
 
   return result;
+}
+
+/**
+ * Serializes internal CharacterSheet, Combatant and Encounter representations
+ * into the Improved Initiative JSON format so they can be re-imported by
+ * `parseImprovedInitiative` or by the original Improved Initiative tool.
+ */
+export function serializeToImprovedInitiative(
+  characters: CharacterSheet[],
+  monsters: Combatant[],
+  encounters: Encounter[],
+): Record<string, unknown> {
+  const root: Record<string, unknown> = {
+    "ImprovedInitiative.Spells": "[]",
+    "ImprovedInitiative.User.SkipIntro": "true",
+    "ImprovedInitiative.User.Settings": "[]",
+    "ImprovedInitiative.User": '["Settings","SkipIntro","AllowTracking"]',
+    "ImprovedInitiative.AutoSavedEncounters": '["default"]',
+    "ImprovedInitiative.PersistentCharacters": "[]",
+    "ImprovedInitiative.User.AllowTracking": "true",
+    "ImprovedInitiative.SavedEncounters": "[]",
+    "ImprovedInitiative.Creatures": "[]",
+    "_gcl_ls": "{}",
+    "ImprovedInitiative.PlayerCharacters": "[]",
+  };
+
+  const now = Date.now();
+  const encounterIds: string[] = [];
+
+  for (const character of characters) {
+    const id = `pc-${crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+    root[`PersistentCharacters.${id}`] = {
+      Name: character.name,
+      Path: character.folder,
+      StatBlock: characterSheetToIiStatBlock(character, now),
+    };
+  }
+
+  for (const monster of monsters) {
+    const id =
+      monster.id ||
+      `mc-${crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+    root[`Creatures.${id}`] = combatantToIiStatBlock(monster, now);
+  }
+
+  for (const encounter of encounters) {
+    const id =
+      encounter.id ||
+      `enc-${crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+    encounterIds.push(id);
+    root[`SavedEncounters.${id}`] = {
+      Name: encounter.name,
+      Path: encounter.folder,
+      Id: id,
+      Combatants: (encounter.combatants ?? []).map((c) => {
+        const statBlock = combatantToIiStatBlock(c, now);
+        const combatantEntry: { Alias: string; StatBlock: unknown } = {
+          Alias: c.name,
+          StatBlock: statBlock,
+        };
+        if (c.type === "player") {
+          (combatantEntry as { PersistentCharacterId?: string }).PersistentCharacterId =
+            `pc-${c.name}`;
+        }
+        return combatantEntry;
+      }),
+    };
+  }
+
+  root["ImprovedInitiative.SavedEncounters"] = JSON.stringify(encounterIds);
+
+  return root;
+}
+
+function characterSheetToIiStatBlock(
+  character: CharacterSheet,
+  lastUpdateMs: number,
+): IiStatBlock {
+  const abilities = character.attributes;
+  return {
+    Id: `pc-${character.name}`,
+    Name: character.name,
+    Path: character.folder,
+    Source: "",
+    Type: "",
+    HP: {
+      Value: character.maxHitpoints,
+      Notes: "",
+    },
+    AC: {
+      Value: character.armorClass,
+      Notes: "",
+    },
+    InitiativeModifier: character.initiative,
+    Speed: [],
+    Abilities: {
+      Str: abilities.strength.value,
+      Dex: abilities.dexterity.value,
+      Con: abilities.constitution.value,
+      Int: abilities.intelligence.value,
+      Wis: abilities.wisdom.value,
+      Cha: abilities.charisma.value,
+    },
+    DamageVulnerabilities: [],
+    DamageResistances: [],
+    DamageImmunities: [],
+    ConditionImmunities: [],
+    Saves: [],
+    Skills: [],
+    Senses: [`Passive Wahrnehmung ${character.passivePerception}`],
+    Languages: character.languages,
+    Challenge: "",
+    Traits: character.feats.map((f) => ({
+      Name: f.name,
+      Content: f.text,
+      Usage: "",
+    })),
+    Actions: character.attacks.map((a) => ({
+      Name: a.name,
+      Content: a.damage,
+      Usage: "",
+    })),
+    BonusActions: [],
+    Reactions: [],
+    LegendaryActions: [],
+    MythicActions: [],
+    Description: character.story || character.notes,
+    Player: "",
+    ImageURL: "",
+    Version: "3.15.2",
+    CustomFields: [],
+    LastUpdateMs: lastUpdateMs,
+  };
+}
+
+function combatantToIiStatBlock(
+  combatant: Omit<Combatant, "turnOrder">,
+  lastUpdateMs: number,
+): IiStatBlock {
+  return {
+    Id: combatant.id,
+    Name: combatant.name,
+    Path: combatant.folder,
+    Source: "",
+    Type: "",
+    HP: {
+      Value: combatant.maxHp,
+      Notes: "",
+    },
+    AC: {
+      Value: combatant.armorClass,
+      Notes: "",
+    },
+    InitiativeModifier: combatant.initiativeBonus,
+    Speed: combatant.movementRate ? [`${combatant.movementRate}m`] : [],
+    Abilities: {
+      Str: combatant.strength ?? 10,
+      Dex: combatant.dexterity ?? 10,
+      Con: combatant.constitution ?? 10,
+      Int: combatant.intelligence ?? 10,
+      Wis: combatant.wisdom ?? 10,
+      Cha: combatant.charisma ?? 10,
+    },
+    DamageVulnerabilities: combatant.damageVulnerabilities ?? [],
+    DamageResistances: combatant.damageResistances ?? [],
+    DamageImmunities: combatant.damageImmunities ?? [],
+    ConditionImmunities: combatant.conditionImmunities ?? [],
+    Saves: [],
+    Skills: (combatant.skills ?? []).map((s) => ({
+      Name: s.name,
+      Content: `+${s.bonus}`,
+      Usage: "",
+    })),
+    Senses: combatant.senses ?? [],
+    Languages: combatant.languages ?? [],
+    Challenge: combatant.challengeRating ?? "",
+    Traits: (combatant.traits ?? []).map((t) => ({
+      Name: t.name,
+      Content: t.description,
+      Usage: "",
+    })),
+    Actions: (combatant.actions ?? []).map((a) => ({
+      Name: a.name,
+      Content: a.description,
+      Usage: "",
+    })),
+    BonusActions: (combatant.bonusActions ?? []).map((a: ActionEntry) => ({
+      Name: a.name,
+      Content: a.description,
+      Usage: "",
+    })),
+    LegendaryActions: (combatant.legendaryActions ?? []).map((a: ActionEntry) => ({
+      Name: a.name,
+      Content: a.description,
+      Usage: "",
+    })),
+    MythicActions: (combatant.mythicActions ?? []).map((a: ActionEntry) => ({
+      Name: a.name,
+      Content: a.description,
+      Usage: "",
+    })),
+    Description: combatant.description || "",
+    Player: "",
+    ImageURL: combatant.imageUrl || "",
+    Version: "3.15.2",
+    CustomFields: [],
+    LastUpdateMs: lastUpdateMs,
+  };
 }

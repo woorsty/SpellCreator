@@ -763,6 +763,9 @@ export const de = {
     preview: { title: "Charaktervorschau", level: "Stufe" },
   },
   characterShow: {
+    create_character: "Neuen Charakter erstellen",
+    export_all_characters: "Alle Charaktere exportieren",
+    export_bundle: "Alles exportieren (Charaktere, Monster, Begegnungen)",
     notes: "Notizen",
     languages: "Sprachen",
     card: {

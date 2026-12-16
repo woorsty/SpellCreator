@@ -17,7 +17,7 @@ import {
   characterSheetToCombatant,
   characterSheetToCombatantPatch,
 } from "../utils/creatureToCombatant";
-import { exportEncounter, exportEncounters } from "../utils/export";
+import { exportEncounter, exportEncounters, exportBundle } from "../utils/export";
 import { parseImprovedInitiative } from "../utils/improvedInitiativeImport";
 import { FolderGroups } from "./FolderGroups";
 import { DamageDialog } from "./DamageDialog";
@@ -589,6 +589,14 @@ const [savePlayers, setSavePlayers] = useState(false);
                     Alle Encounters exportieren
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => exportBundle(creatures, monsters.filter((m) => m.source !== "imported"), encounters)}
+                >
+                  Alle Daten exportieren
+                </Button>
                 <FolderGroups
                   items={encounters}
                   getFolder={(e) => e.folder}
