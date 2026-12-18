@@ -21,6 +21,7 @@ type IiStatBlock = {
   HP?: { Value?: number; Notes?: string };
   AC?: { Value?: number; Notes?: string };
   InitiativeModifier?: number;
+  InitiativeAdvantage?: boolean;
   Speed?: string[];
   Abilities?: {
     Str?: number;
@@ -34,8 +35,8 @@ type IiStatBlock = {
   DamageResistances?: string[];
   DamageImmunities?: string[];
   ConditionImmunities?: string[];
-  Saves?: unknown[];
-  Skills?: unknown[];
+  Saves?: { Name: string; Modifier: number }[];
+  Skills?: { Name: string; Modifier: number }[];
   Senses?: string[];
   Languages?: string[];
   Challenge?: string;
@@ -45,6 +46,7 @@ type IiStatBlock = {
   Reactions?: IiEntry[];
   LegendaryActions?: IiEntry[];
   MythicActions?: IiEntry[];
+  Conditions?: IiEntry[];
   Description?: string;
   Player?: string;
   ImageURL?: string;
@@ -142,7 +144,7 @@ function mapSkills(skills: unknown[] | undefined) {
 
 function statBlockToCombatant(
   sb: IiStatBlock,
-  options: { type: Combatant["type"]; folder?: string; name?: string },
+  options: { type: Combatant["type"]; folder?: string; name?: string; source?: Combatant["source"] },
 ): Omit<Combatant, "turnOrder"> {
   const abilities = sb.Abilities ?? {};
   const strength = toNumber(abilities.Str, 10);
@@ -167,7 +169,7 @@ function statBlockToCombatant(
     conditions: [],
     isDead: false,
     isConcentrating: false,
-    source: "custom",
+    source: options.source ?? "custom",
     folder: options.folder,
     description: sb.Description || undefined,
     imageUrl: sb.ImageURL || undefined,
@@ -279,6 +281,7 @@ export function parseImprovedInitiative(
           type: "npc",
           folder: sb.Path || DEFAULT_FOLDER,
           name: sanitizeName(sb.Name ?? ""),
+          source: "imported",
         }),
       );
     } else if (
@@ -303,6 +306,7 @@ export function parseImprovedInitiative(
           statBlockToCombatant(c.StatBlock as IiStatBlock, {
             type: "npc",
             name: c.Alias || c.StatBlock?.Name,
+            source: "imported",
           }),
         );
       const now = new Date().toISOString();
@@ -346,13 +350,22 @@ export function serializeToImprovedInitiative(
 
   const now = Date.now();
   const encounterIds: string[] = [];
+  const creatureIds: string[] = [];
+  const characterIdMap = new Map<string, string>();
 
   for (const character of characters) {
     const id = `pc-${crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+    characterIdMap.set(character.name, id);
+    const statBlock = characterSheetToIiStatBlock(character, now);
     root[`PersistentCharacters.${id}`] = {
+      Id: id,
+      Version: "3.17.4",
       Name: character.name,
       Path: character.folder,
-      StatBlock: characterSheetToIiStatBlock(character, now),
+      LastUpdateMs: now,
+      CurrentHP: character.currentHitpoints,
+      StatBlock: statBlock,
+      Notes: "",
     };
   }
 
@@ -360,6 +373,7 @@ export function serializeToImprovedInitiative(
     const id =
       monster.id ||
       `mc-${crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+    creatureIds.push(id);
     root[`Creatures.${id}`] = combatantToIiStatBlock(monster, now);
   }
 
@@ -372,22 +386,49 @@ export function serializeToImprovedInitiative(
       Name: encounter.name,
       Path: encounter.folder,
       Id: id,
-      Combatants: (encounter.combatants ?? []).map((c) => {
+      Combatants: (encounter.combatants ?? []).map((c, index) => {
         const statBlock = combatantToIiStatBlock(c, now);
-        const combatantEntry: { Alias: string; StatBlock: unknown } = {
-          Alias: c.name,
+        const combatantEntry: Record<string, unknown> = {
+          Id: c.id,
           StatBlock: statBlock,
+          CurrentHP: c.hp,
+          CurrentNotes: "",
+          TemporaryHP: c.tempHp ?? 0,
+          Initiative: c.initiative,
+          InitiativeGroup: null,
+          Alias: c.name,
+          IndexLabel: index + 1,
+          Tags: (c.conditions ?? []).map((cond) => ({
+            Text: cond.name,
+            Hidden: false,
+            DurationRemaining: cond.rounds ?? -1,
+            DurationTiming: "StartOfTurn",
+            DurationCombatantId: "",
+          })),
+          Hidden: c.hidden ?? false,
+          RevealedAC: false,
+          Color: "",
+          ReactionsSpent: 0,
+          RoundCounter: 0,
+          InterfaceVersion: "3.17.4",
+          ElapsedSeconds: 0,
         };
         if (c.type === "player") {
-          (combatantEntry as { PersistentCharacterId?: string }).PersistentCharacterId =
-            `pc-${c.name}`;
+          const pcId = characterIdMap.get(c.name);
+          if (pcId) {
+            combatantEntry.PersistentCharacterId = pcId;
+          }
         }
         return combatantEntry;
       }),
+      BackgroundImageUrl: null,
+      Version: "3.17.4",
+      LastUpdateMs: now,
     };
   }
 
   root["ImprovedInitiative.SavedEncounters"] = JSON.stringify(encounterIds);
+  root["ImprovedInitiative.Creatures"] = JSON.stringify(creatureIds);
 
   return root;
 }
@@ -397,6 +438,24 @@ function characterSheetToIiStatBlock(
   lastUpdateMs: number,
 ): IiStatBlock {
   const abilities = character.attributes;
+  const saves = [
+    { Name: "Strength", Modifier: character.attributes.strength.savingThrow ?? 0 },
+    { Name: "Dexterity", Modifier: character.attributes.dexterity.savingThrow ?? 0 },
+    { Name: "Constitution", Modifier: character.attributes.constitution.savingThrow ?? 0 },
+    { Name: "Intelligence", Modifier: character.attributes.intelligence.savingThrow ?? 0 },
+    { Name: "Wisdom", Modifier: character.attributes.wisdom.savingThrow ?? 0 },
+    { Name: "Charisma", Modifier: character.attributes.charisma.savingThrow ?? 0 },
+  ];
+  const skills: { Name: string; Modifier: number }[] = [];
+  for (const [attrName, attr] of Object.entries(abilities)) {
+    for (const [skillName, skill] of Object.entries(attr.skills)) {
+      const modifier = CharacterService.getSkillModifier(character, attrName as any, skillName as any);
+      if (modifier !== 0 || skill.proficiency || skill.expertise) {
+        skills.push({ Name: skillName, Modifier: modifier });
+      }
+    }
+  }
+
   return {
     Id: `pc-${character.name}`,
     Name: character.name,
@@ -412,6 +471,7 @@ function characterSheetToIiStatBlock(
       Notes: "",
     },
     InitiativeModifier: character.initiative,
+    InitiativeAdvantage: false,
     Speed: [],
     Abilities: {
       Str: abilities.strength.value,
@@ -425,10 +485,10 @@ function characterSheetToIiStatBlock(
     DamageResistances: [],
     DamageImmunities: [],
     ConditionImmunities: [],
-    Saves: [],
-    Skills: [],
+    Saves: saves,
+    Skills: skills,
     Senses: [`Passive Wahrnehmung ${character.passivePerception}`],
-    Languages: character.languages,
+    Languages: character.languages ?? [],
     Challenge: "",
     Traits: character.feats.map((f) => ({
       Name: f.name,
@@ -444,10 +504,11 @@ function characterSheetToIiStatBlock(
     Reactions: [],
     LegendaryActions: [],
     MythicActions: [],
+    Conditions: [],
     Description: character.story || character.notes,
-    Player: "",
+    Player: "player",
     ImageURL: "",
-    Version: "3.15.2",
+    Version: "3.17.4",
     CustomFields: [],
     LastUpdateMs: lastUpdateMs,
   };
@@ -457,6 +518,19 @@ function combatantToIiStatBlock(
   combatant: Omit<Combatant, "turnOrder">,
   lastUpdateMs: number,
 ): IiStatBlock {
+  const saves = [
+    { Name: "Strength", Modifier: combatant.savingThrowStrength ?? 0 },
+    { Name: "Dexterity", Modifier: combatant.savingThrowDexterity ?? 0 },
+    { Name: "Constitution", Modifier: combatant.savingThrowConstitution ?? 0 },
+    { Name: "Intelligence", Modifier: combatant.savingThrowIntelligence ?? 0 },
+    { Name: "Wisdom", Modifier: combatant.savingThrowWisdom ?? 0 },
+    { Name: "Charisma", Modifier: combatant.savingThrowCharisma ?? 0 },
+  ];
+  const skills = (combatant.skills ?? []).map((s) => ({
+    Name: s.name,
+    Modifier: s.bonus,
+  }));
+
   return {
     Id: combatant.id,
     Name: combatant.name,
@@ -472,6 +546,7 @@ function combatantToIiStatBlock(
       Notes: "",
     },
     InitiativeModifier: combatant.initiativeBonus,
+    InitiativeAdvantage: false,
     Speed: combatant.movementRate ? [`${combatant.movementRate}m`] : [],
     Abilities: {
       Str: combatant.strength ?? 10,
@@ -485,12 +560,8 @@ function combatantToIiStatBlock(
     DamageResistances: combatant.damageResistances ?? [],
     DamageImmunities: combatant.damageImmunities ?? [],
     ConditionImmunities: combatant.conditionImmunities ?? [],
-    Saves: [],
-    Skills: (combatant.skills ?? []).map((s) => ({
-      Name: s.name,
-      Content: `+${s.bonus}`,
-      Usage: "",
-    })),
+    Saves: saves,
+    Skills: skills,
     Senses: combatant.senses ?? [],
     Languages: combatant.languages ?? [],
     Challenge: combatant.challengeRating ?? "",
@@ -509,6 +580,7 @@ function combatantToIiStatBlock(
       Content: a.description,
       Usage: "",
     })),
+    Reactions: [],
     LegendaryActions: (combatant.legendaryActions ?? []).map((a: ActionEntry) => ({
       Name: a.name,
       Content: a.description,
@@ -519,10 +591,15 @@ function combatantToIiStatBlock(
       Content: a.description,
       Usage: "",
     })),
+    Conditions: (combatant.conditions ?? []).map((c) => ({
+      Name: c.name,
+      Content: c.description ?? "",
+      Usage: "",
+    })),
     Description: combatant.description || "",
-    Player: "",
+    Player: combatant.type === "player" ? "player" : "",
     ImageURL: combatant.imageUrl || "",
-    Version: "3.15.2",
+    Version: "3.17.4",
     CustomFields: [],
     LastUpdateMs: lastUpdateMs,
   };

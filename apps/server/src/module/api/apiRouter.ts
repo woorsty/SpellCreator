@@ -153,18 +153,24 @@ function findMonsterFile(name: string): { filePath: string; source: "imported" |
 
 router.post("/monsters", (req, res) => {
   try {
-    if (!fs.existsSync(CUSTOM_MONSTERS_PATH)) {
-      fs.mkdirSync(CUSTOM_MONSTERS_PATH, { recursive: true });
-    }
     const monster = req.body;
     if (!monster || !monster.name) {
       res.status(400).json({ error: "Name ist erforderlich" });
       return;
     }
+
+    // Determine target directory based on source field
+    const source = monster.source === "imported" ? "imported" : "custom";
+    const targetPath = source === "imported" ? MONSTERS_PATH : CUSTOM_MONSTERS_PATH;
+
+    if (!fs.existsSync(targetPath)) {
+      fs.mkdirSync(targetPath, { recursive: true });
+    }
+
     // source Feld entfernen bevor gespeichert wird
-    const { source, ...monsterToSave } = monster;
+    const { source: _source, ...monsterToSave } = monster;
     const fileName = `${monsterToSave.name}.json`;
-    const filePath = path.join(CUSTOM_MONSTERS_PATH, fileName);
+    const filePath = path.join(targetPath, fileName);
     fs.writeFileSync(filePath, JSON.stringify(monsterToSave, null, 2));
     res.status(201).json({ ok: true, id: monsterToSave.name });
   } catch (err) {
@@ -266,6 +272,20 @@ router.put("/monsters/:name", (req, res) => {
       res.status(400).json({ error: "Name ist erforderlich" });
       return;
     }
+
+    // Determine target directory based on source field (default to current location)
+    const source = monster.source === "imported" ? "imported" : "custom";
+    const targetPath = source === "imported" ? MONSTERS_PATH : CUSTOM_MONSTERS_PATH;
+
+    // If source changed, we need to move the file
+    if (found.source !== source) {
+      if (!fs.existsSync(targetPath)) {
+        fs.mkdirSync(targetPath, { recursive: true });
+      }
+      // Delete old file
+      fs.unlinkSync(found.filePath);
+    }
+
     // Altes Bild löschen, falls die imageUrl sich geändert hat
     let oldImageUrl: string | undefined;
     if (found.source === "custom") {
@@ -278,8 +298,10 @@ router.put("/monsters/:name", (req, res) => {
       }
     }
     // source Feld entfernen bevor gespeichert wird
-    const { source, ...monsterToSave } = monster;
-    fs.writeFileSync(found.filePath, JSON.stringify(monsterToSave, null, 2));
+    const { source: _source, ...monsterToSave } = monster;
+    const fileName = `${monsterToSave.name}.json`;
+    const filePath = path.join(targetPath, fileName);
+    fs.writeFileSync(filePath, JSON.stringify(monsterToSave, null, 2));
     if (oldImageUrl && oldImageUrl !== monsterToSave.imageUrl) {
       deleteMonsterImage(oldImageUrl);
     }

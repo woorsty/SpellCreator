@@ -140,7 +140,7 @@ describe("serializeToImprovedInitiative", () => {
         Cha: 10,
       },
       Languages: ["common"],
-      Version: "3.15.2",
+      Version: "3.17.4",
     });
   });
 
@@ -165,7 +165,7 @@ describe("serializeToImprovedInitiative", () => {
         Wis: 10,
         Cha: 10,
       },
-      Version: "3.15.2",
+      Version: "3.17.4",
     });
   });
 
@@ -242,6 +242,7 @@ describe("serializeToImprovedInitiative", () => {
   });
 
   it("should_include_persistent_character_id_for_player_combatants_in_encounter", () => {
+    const character = makeCharacter({ name: "Aria", folder: "Brudis" });
     const playerCombatant = makeCombatant({
       name: "Aria",
       id: "aria-1",
@@ -252,13 +253,15 @@ describe("serializeToImprovedInitiative", () => {
       id: "enc-1",
       combatants: [playerCombatant],
     });
-    const result = serializeToImprovedInitiative([], [], [encounter]);
+    const result = serializeToImprovedInitiative([character], [], [encounter]);
 
     const encKey = Object.keys(result).find((k) => k.startsWith("SavedEncounters."));
     const enc = result[encKey!] as { Combatants: unknown[] };
+    const pcKey = Object.keys(result).find((k) => k.startsWith("PersistentCharacters."));
+    const pcId = pcKey?.replace("PersistentCharacters.", "");
     expect(enc.Combatants[0]).toMatchObject({
       Alias: "Aria",
-      PersistentCharacterId: "pc-Aria",
+      PersistentCharacterId: pcId,
       StatBlock: expect.objectContaining({
         Id: "aria-1",
         Name: "Aria",

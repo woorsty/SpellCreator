@@ -3,7 +3,7 @@ description: Coordinates the complete software engineering lifecycle and delegat
 mode: primary
 model: ollama-local/qwen3:14b
 temperature: 0.1
-steps: 40
+steps: 100
 permission:
   task:
     "requirements-engineer": allow

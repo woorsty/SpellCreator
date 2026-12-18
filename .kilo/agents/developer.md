@@ -3,7 +3,7 @@ description: Implements approved and planned software changes, writes automated 
 mode: subagent
 model: ollama-local/qwen3:14b
 temperature: 0.1
-steps: 50
+steps: 75
 permission:
   read: allow
   edit: allow
