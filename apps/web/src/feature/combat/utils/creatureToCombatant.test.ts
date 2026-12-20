@@ -106,6 +106,8 @@ describe("characterSheetToCombatant", () => {
     expect(combatant.isDead).toBe(false);
     expect(combatant.conditions).toEqual([]);
     expect(combatant.source).toBe("custom");
+    expect(combatant.movementRate).toBe(9);
+    expect(combatant.passivePerception).toBe(10);
   });
 
   it("maps attributes", () => {
@@ -126,12 +128,13 @@ describe("characterSheetToCombatant", () => {
     expect(combatant.skills).toContainEqual({ name: "athletics", bonus: 0 });
   });
 
-  it("maps attacks to actions", () => {
+  it("maps attacks to actions including damage type", () => {
     const combatant = characterSheetToCombatant(baseSheet);
 
     expect(combatant.actions).toContainEqual({
       name: "Dolch",
       description: "1W4+2 · Feines",
+      damageType: "piercing",
     });
   });
 

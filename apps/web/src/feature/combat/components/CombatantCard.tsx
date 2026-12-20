@@ -85,7 +85,9 @@ export function CombatantCard({
             : "bg-surface-2 text-text-muted border-border"
         }`}
       >
-        {combatant.initiative}
+        {combatant.initiative >= 0
+          ? `+${combatant.initiative}`
+          : combatant.initiative}
       </div>
 
       {(combatant.portraitUrl || combatant.imageUrl) && (

@@ -21,7 +21,7 @@ function jsonResponse(body: unknown) {
 
 describe("BasicInfoTab folder autocomplete", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
-  let updateField: ReturnType<typeof vi.fn>;
+  let updateField: ReturnType<typeof vi.fn<(field: string, value: any) => void>>;
 
   beforeEach(() => {
     document.body.innerHTML = "";

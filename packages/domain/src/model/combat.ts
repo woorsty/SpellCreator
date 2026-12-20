@@ -25,7 +25,8 @@ export interface Combatant {
   maxHp: number;
   tempHp: number;
   armorClass: number;
-  movementRate?: number; // Fuß pro Runde
+  movementRate?: number; // Meter pro Runde
+  passivePerception?: number; // Passive Wahrnehmung
   conditions: Condition[];
   isDead: boolean;
   isConcentrating: boolean;
@@ -88,6 +89,7 @@ export interface TraitEntry {
 export interface ActionEntry {
   name: string;
   description: string;
+  damageType?: string; // Schadenstyp (z. B. "piercing"), falls vorhanden
 }
 
 export interface Skill {
@@ -103,6 +105,7 @@ export interface TraitEntry {
 export interface ActionEntry {
   name: string;
   description: string;
+  damageType?: string; // Schadenstyp (z. B. "piercing"), falls vorhanden
 }
 
 export interface CombatRound {

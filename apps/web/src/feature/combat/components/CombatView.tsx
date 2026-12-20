@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { translate } from "@repo/i18n";
 import type {
   CombatState,
   Combatant,
@@ -33,6 +35,15 @@ function attributeModifier(score: number | undefined): string {
   return mod >= 0 ? `+${mod}` : String(mod);
 }
 
+function signedValue(value: number | undefined): string {
+  if (value === undefined) return "–";
+  return value >= 0 ? `+${value}` : String(value);
+}
+
+function translateLanguage(language: string): string {
+  return translate(`language.${language}`);
+}
+
 export function CombatView({ combat }: { combat: CombatState }) {
   const {
     nextTurn,
@@ -65,6 +76,8 @@ export function CombatView({ combat }: { combat: CombatState }) {
     submitInitiative,
     cancelInitiative,
   } = useCombatStore();
+
+  const navigate = useNavigate();
 
   const sorted = [...(combat.combatants ?? [])].sort(
     (a, b) => b.initiative - a.initiative || b.turnOrder - a.turnOrder,
@@ -387,6 +400,15 @@ const [savePlayers, setSavePlayers] = useState(false);
             <span className="text-xs text-text-muted">DM-Ansicht</span>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              onClick={() => navigate("/")}
+              variant="secondary"
+              size="sm"
+              title="Zur Startseite"
+              aria-label="Zur Startseite"
+            >
+              ← Zurück
+            </Button>
             <Button
               onClick={() => setShowDamage(true)}
               variant="secondary"
@@ -752,13 +774,23 @@ const [savePlayers, setSavePlayers] = useState(false);
                 <div className="bg-surface-2 rounded p-2">
                   <div className="text-xs text-text-muted">INI</div>
                   <div className="font-medium text-text">
-                    {selected.initiative}
+                    {signedValue(selected.initiative)}
                   </div>
                 </div>
                 <div className="bg-surface-2 rounded p-2">
                   <div className="text-xs text-text-muted">Bewegung</div>
                   <div className="font-medium text-text">
-                    {selected.movementRate} m
+                    {selected.movementRate !== undefined
+                      ? `${selected.movementRate} m`
+                      : "–"}
+                  </div>
+                </div>
+                <div className="bg-surface-2 rounded p-2">
+                  <div className="text-xs text-text-muted">Passive Wahrnehmung</div>
+                  <div className="font-medium text-text">
+                    {selected.passivePerception !== undefined
+                      ? selected.passivePerception
+                      : "–"}
                   </div>
                 </div>
                 <div className="bg-surface-2 rounded p-2">
@@ -800,7 +832,7 @@ const [savePlayers, setSavePlayers] = useState(false);
               {selected.languages?.length ? (
                 <div>
                   <span className="font-medium text-text">Sprachen:</span>{" "}
-                  {selected.languages.join(", ")}
+                  {selected.languages.map((l) => translateLanguage(l)).join(", ")}
                 </div>
               ) : null}
               {selected.damageResistances?.length ? (
@@ -840,6 +872,11 @@ const [savePlayers, setSavePlayers] = useState(false);
                   {selected.actions.map((a, i) => (
                     <div key={i} className="mb-2 p-2 bg-surface-2 rounded">
                       <span className="font-medium text-text">{a.name}</span>
+                      {a.damageType ? (
+                        <span className="text-text-muted text-xs ml-1">
+                          ({translate(`damage_type.${a.damageType}`)})
+                        </span>
+                      ) : null}
                       <div className="text-text-muted">{a.description}</div>
                     </div>
                   ))}

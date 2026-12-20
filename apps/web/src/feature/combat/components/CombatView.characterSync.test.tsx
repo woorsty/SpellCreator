@@ -10,6 +10,7 @@ import {
   afterEach,
 } from "vitest";
 import { render, fireEvent, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import React from "react";
 import type { CombatState, Combatant, CharacterSheet } from "@repo/domain";
@@ -53,6 +54,7 @@ vi.mock("@repo/i18n", () => ({
       return key;
     }
   },
+  translate: (key: string) => key,
 }));
 
 vi.mock("../../../feature/character/step-registry", () => ({
@@ -250,7 +252,11 @@ describe("CombatView - character edit sync", () => {
   });
 
   it("should_update_player_combatant_when_character_saved", async () => {
-    render(<CombatView combat={makeCombat()} />);
+    render(
+      <MemoryRouter>
+        <CombatView combat={makeCombat()} />
+      </MemoryRouter>,
+    );
 
     // Open edit dialog via the pencil button in players tab
     // First switch to players tab - use the tab button specifically
@@ -329,7 +335,11 @@ describe("CombatView - character edit sync", () => {
       cancelInitiative: vi.fn(),
     });
 
-    render(<CombatView combat={combatWithNpc} />);
+    render(
+      <MemoryRouter>
+        <CombatView combat={combatWithNpc} />
+      </MemoryRouter>,
+    );
 
     // No "Spieler" tab since no player combatants - no edit button for player characters
     expect(screen.queryByLabelText(/Charakter Aragorn bearbeiten/i)).toBeNull();

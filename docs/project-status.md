@@ -6,13 +6,21 @@
 
 **Current Phase:** Feature Implementation - Export all data including monsters
 
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-20
 
 ## Project Overview
 
 SpellCreator is a DnD application for managing and supporting tabletop roleplaying sessions.
 
 ## Completed Work
+
+- Kampf-Manager Verbesserungen (2026-12-20):
+  - `packages/domain/src/model/combat.ts`: `Combatant.passivePerception` und `ActionEntry.damageType` (optional) ergänzt; `movementRate`-Kommentar auf Meter korrigiert
+  - `creatureToCombatant.ts`: mappt `passivePerception`, `species.speed` → `movementRate` und `attack.damageType` → Action
+  - `CombatView.tsx`: Zurück-Button (→ Startseite `/`), Passive-Wahrnehmung im Detailpanel, Sprachen via i18n (`language.*`), Schadenstyp bei Aktionen via i18n (`damage_type.*`), INI mit +/- Vorzeichen
+  - `CombatantCard.tsx`: INI-Badge mit +/- Vorzeichen
+  - Tests: `creatureToCombatant.test.ts` erweitert (movementRate/passivePerception/damageType), neues `CombatView.display.test.tsx` (Zurück-Navigation, Passive Wahrnehmung, Bewegung, i18n-Sprachen, Schadenstyp, INI-Sign); `CombatView.characterSync.test.tsx` mit MemoryRouter + i18n-`translate`-Mock aktualisiert
+  - `pnpm --filter @repo/web build` (tsc -b && vite build) grün; alle Combat-Tests grün (15 Dateien, 74 Tests)
 
 - Charaktere pro Session gespeichert & Export (2026-12-16):
   - `combatStore`: Charakter-Persistence (lokal via localStorage); `fetchCreatures` merged Server- und lokale Daten; `saveCharacter`, `deleteCharacter`, `updateCharacter`; `importBundle` nutzt `saveCharacter`
@@ -31,6 +39,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
+- Kampf-Manager Detailansicht verbessert (Passive Wahrnehmung, Bewegungsrate, i18n-Sprachen, Schadenstyp bei Aktionen, INI-Sign, Zurück-Button) - abgeschlossen
 - Export aller Daten inklusive Monster abgeschlossen
 - Encounter-Serialisierung für Improved Initiative kompatibel gemacht:
   - `improvedInitiativeImport.ts`: `"ImprovedInitiative.SavedEncounters"` wird nun als JSON-Array der tatsächlichen Encounter-IDs gesetzt (war zuvor immer statisches `"[]"`)
@@ -38,13 +47,14 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Next Steps
 
+- Unabhängiges Code-Review der Kampf-Manager-Änderungen (Detailansicht, i18n, INI-Sign, Zurück-Button) vor Merge
 - Unabhängiges Code-Review der Export-Änderungen vor Merge
 - Dokumentation aktualisieren (i18n-Key `characterShow.export_all_data` fehlt noch in Übersetzungsdateien)
 
 ## Open Issues
 
 - CharacterCreator.test.tsx: 2 vorbestehende Test-Fehler (unabhängig von diesen Änderungen)
-- Type-Check: 4 vorbestehende Fehler in `apiRouter.ts`, `AutomationEngine.ts`, `combatService.ts`, `BasicInfoTab.test.tsx` (unabhängig von diesen Änderungen)
+- Type-Check: 3 vorbestehende Fehler in `apiRouter.ts`, `AutomationEngine.ts`, `combatService.ts` (unabhängig von diesen Änderungen); `BasicInfoTab.test.tsx` behoben (2026-12-18)
 - ConditionBadge tests failing (pre-existing, unrelated): text format changed from "3r" to "3⌛"
 - `@testing-library/jest-dom` type definitions missing (pre-existing)
 - `pnpm -r exec tsc -b` fails with 4 pre-existing errors in untouched server code

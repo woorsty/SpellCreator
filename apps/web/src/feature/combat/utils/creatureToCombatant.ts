@@ -30,6 +30,8 @@ export function characterSheetToCombatant(
     maxHp: sheet.maxHitpoints,
     tempHp: sheet.temporaryHitpoints,
     armorClass: sheet.armorClass,
+    movementRate: sheet.species.speed,
+    passivePerception: sheet.passivePerception,
     conditions: [],
     isDead: false,
     isConcentrating: false,
@@ -55,6 +57,7 @@ export function characterSheetToCombatant(
       description: attack.notes
         ? `${attack.damage} · ${attack.notes}`
         : attack.damage,
+      damageType: attack.damageType,
     })),
     bonusActions: [],
     legendaryActions: [],
