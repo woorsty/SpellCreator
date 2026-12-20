@@ -1,4 +1,9 @@
-import type { CombatEventType as DomainCombatEventType, AutomationPermission as DomainAutomationPermission } from "@repo/domain";
+import type {
+  CombatEventType as DomainCombatEventType,
+  AutomationPermission as DomainAutomationPermission,
+  Combatant,
+  ActionEntry,
+} from "@repo/domain";
 
 export type CombatEventType = DomainCombatEventType;
 export type AutomationPermission = DomainAutomationPermission;
@@ -194,3 +199,53 @@ export const CONDITION_FIELDS: { value: string; label: string; eventTypes: Comba
   { value: "condition.name", label: "Zustand-Name", eventTypes: ["condition.applied", "condition.removed", "condition.expired"] },
   { value: "condition.rounds", label: "Zustand-Dauer (Runden)", eventTypes: ["condition.applied", "condition.removed", "condition.expired"] },
 ];
+
+// ---------------------------------------------------------------------------
+// Action-triggered events (click on actions / bonus actions / legendary actions)
+// ---------------------------------------------------------------------------
+
+export type ActionTargetType = "action" | "bonusAction" | "legendaryAction";
+
+export const ACTION_TARGET_LABELS: Record<ActionTargetType, string> = {
+  action: "Aktion",
+  bonusAction: "Bonusaktion",
+  legendaryAction: "Legendarische Aktion",
+};
+
+/** Context available when an action is clicked in the combat manager. */
+export interface ActionContext {
+  combatant: Combatant;
+  action: ActionEntry;
+  actionType: ActionTargetType;
+}
+
+/**
+ * An event rule triggered by clicking a specific action.
+ *
+ * - `actions` (what happens) is defined in the Event Manager.
+ * - `condition` (when it fires) is set by the Combat Manager and is intentionally
+ *   NOT exposed in the Event Manager UI.
+ */
+export interface ActionEventRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  actionType: ActionTargetType;
+  actionName: string;
+  /** Optional: scope to a single combatant. If omitted, matches any combatant. */
+  combatantId?: string;
+  /** Effects that run when the action is clicked and the condition holds. */
+  actions: EventAction[];
+  /** JavaScript expression evaluated against ActionContext. Set by Combat Manager. */
+  condition?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActionEventRuleDraft {
+  name: string;
+  actionType: ActionTargetType;
+  actionName: string;
+  combatantId?: string;
+  actions: EventAction[];
+}

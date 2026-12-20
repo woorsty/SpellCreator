@@ -37,27 +37,47 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
   - Standard/importierte Monster (`source === "imported"`) werden beim Bundle-Export ausgeschlossen (analog zu "Eigene Monster exportieren" im MonsterManager)
   - Tests: `export.test.ts` neuer Test für Bundle mit Dateiname `improved-initiative.json`; `CharacterSheetList.test.tsx` auf "Alle Daten exportieren" Button und `exportBundle`-Aufruf umgestellt, Test für Ausschluss importierter Monster hinzugefügt
 
+- Aktions-Events im Kampf (2026-12-20):
+  - `eventActions/types/index.ts`: `ActionTargetType`, `ActionContext`, `ActionEventRule`, `ActionEventRuleDraft`, `ACTION_TARGET_LABELS` ergänzt; Bedingung bleibt ausschließlich im Kampf-Manager
+  - `ActionEventList.tsx` / `ActionEventsPage.tsx`: neue Liste und Routen für Aktions-Events (Anlegen, Bearbeiten, Duplizieren, Aktivieren/Deaktivieren, Löschen, Hilfe)
+  - `ActionEventAssignmentDialog.tsx`: Klick auf eine nicht auslösende Aktion öffnet Zuweisungs-/Bedingungsdialog; wählt bestehende Regel, setzt Kreatur-Scope und Bedingung, aktiviert Regel und führt sie aus; ohne Regel öffnet sich ein Modal zum direkten Erstellen des Aktions-Events im Combat-Manager
+  - `ActionButtons.tsx` / `CombatView.tsx`: Aktionen, Bonusaktionen und legendarische Aktionen sind jetzt klickbar; fehlende Regel öffnet das Erstellungs-/Zuweisungsmodal, treffende Regel wird ausgeführt, Erfolg/Fehler erscheint als dezenter Fixed Toast ohne Layout-Verschiebung
+  - `ActionButtons.tsx`: zeigt ⚡ bei Aktionen mit passendem Aktions-Event (global oder für die Kreatur); inaktive Regel wird gedimmt und mit Tooltip gekennzeichnet; andere Kreaturen lösen kein Icon aus
+  - `ActionEventAssignmentDialog.tsx`: bei vorhandener Regel zusätzlich „Im Event-Manager bearbeiten“ und „Event löschen“ (mit Bestätigung); Löschen schließt den Dialog und zeigt ein Feedback
+  - `CombatView.tsx`: Link „⚡ Aktions-Events verwalten“ in der Detailansicht für den direkten Zugriff auf die Event-Liste
+  - `ActionEventList.tsx`: Export/Import über JSON; Import-Dialog mit „Zusammenführen“ und „Ersetzen“; Validierung, Normalisierung von IDs/Zeitstempeln und Merge-Logik
+  - `actionEventTransfer.ts`: Export-Format, Parsing/Validierung und Merge-Helfer
+  - `ActionEventEditor.tsx`: Prefill von `actionType`/`actionName` über Query-Parameter, Sync des bestehenden Rules nach Laden, Wiederverwendung der gemeinsamen Ziel-Labels
+  - `soundboard/db/storage.ts`: `getAll(store)` liest jetzt den gewählten Object Store korrekt; `get(store,id)` ergänzt (vorher war `getAll` eine leere Liste)
+  - Tests: `actionEventMatching.test.ts`, `executeEventActions.test.ts`, `actionEventTransfer.test.ts`, `ActionEventStore.test.ts`, `ActionEventList.test.tsx`, `CombatView.actionEvents.test.tsx` (Ausführung, keine Regel, Bedingung nicht erfüllt, Bedingung speichern und ausführen, Icon für aktive/inaktive/fremde Kreatur, Bearbeiten/Löschen im Zuweisungsdialog, Import/Export)
+  - Verifikation: `pnpm --filter @repo/web exec tsc --noEmit` grün; `pnpm --filter @repo/web build` grün; Web-Tests ohne `CharacterCreator.test.tsx`: 30 Dateien / 166 Tests grün. `CharacterCreator.test.tsx` hat 2 vorbestehende Fehler (unabhängig)
+
 ## Current Work
 
 - Kampf-Manager Detailansicht verbessert (Passive Wahrnehmung, Bewegungsrate, i18n-Sprachen, Schadenstyp bei Aktionen, INI-Sign, Zurück-Button) - abgeschlossen
 - Export aller Daten inklusive Monster abgeschlossen
+- Aktions-Events im Kampf (Klick, Zuweisung, Bedingung, Ausführung) abgeschlossen
 - Encounter-Serialisierung für Improved Initiative kompatibel gemacht:
   - `improvedInitiativeImport.ts`: `"ImprovedInitiative.SavedEncounters"` wird nun als JSON-Array der tatsächlichen Encounter-IDs gesetzt (war zuvor immer statisches `"[]"`)
   - Spieler-Charaktere in Encounters erhalten `PersistentCharacterId` im SavedEncounter-Format
 
 ## Next Steps
 
+- Unabhängiges Code-Review der Aktions-Event-Änderungen (CombatView, Dialog, List/Page, Storage) vor Merge
 - Unabhängiges Code-Review der Kampf-Manager-Änderungen (Detailansicht, i18n, INI-Sign, Zurück-Button) vor Merge
 - Unabhängiges Code-Review der Export-Änderungen vor Merge
 - Dokumentation aktualisieren (i18n-Key `characterShow.export_all_data` fehlt noch in Übersetzungsdateien)
+- Optional: `CharacterCreator.test.tsx` vorbestehende Fehler beheben (2 Tests erwarten 1 POST, erhalten 2)
 
 ## Open Issues
 
-- CharacterCreator.test.tsx: 2 vorbestehende Test-Fehler (unabhängig von diesen Änderungen)
-- Type-Check: 3 vorbestehende Fehler in `apiRouter.ts`, `AutomationEngine.ts`, `combatService.ts` (unabhängig von diesen Änderungen); `BasicInfoTab.test.tsx` behoben (2026-12-18)
+- CharacterCreator.test.tsx: 2 vorbestehende Test-Fehler (unabhängig von diesen Änderungen; auch allein reproduzierbar)
+- Type-Check Server: 2 vorbestehende Fehler in `AutomationEngine.ts` und `combatService.ts` (unabhängig von diesen Änderungen)
+- Web-Type-Check und Web-Build sind grün; Web-Tests ohne `CharacterCreator.test.tsx` grün (143 Tests)
 - ConditionBadge tests failing (pre-existing, unrelated): text format changed from "3r" to "3⌛"
 - `@testing-library/jest-dom` type definitions missing (pre-existing)
-- `pnpm -r exec tsc -b` fails with 4 pre-existing errors in untouched server code
+- `pnpm -r exec tsc -b` fails with 2 pre-existing server errors in untouched server code
+- Bedingungen werden per `new Function` im Browser ausgewertet; akzeptabel für lokalen DM-Client, aber keine serverseitige Isolierung
 
 ## Important Decisions
 

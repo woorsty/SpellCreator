@@ -1,8 +1,35 @@
 import type { Request, Response } from "express";
 import { automationEngine } from "./AutomationEngine";
+import { homeAssistantService } from "../integration/homeassistant/HomeAssistantService";
 import type { Automation } from "@repo/domain";
 
 export class AutomationController {
+  haService = async (req: Request, res: Response) => {
+    const { domain, service, data } = req.body as {
+      domain?: string;
+      service?: string;
+      data?: Record<string, unknown>;
+    };
+    if (!domain || !service) {
+      res.status(400).json({ error: "domain and service are required" });
+      return;
+    }
+    if (!homeAssistantService.isConfigured()) {
+      res.status(503).json({ error: "Home Assistant not configured" });
+      return;
+    }
+    try {
+      const result = await homeAssistantService.callService(
+        domain,
+        service,
+        data ?? {},
+      );
+      res.json({ ok: true, result });
+    } catch (err) {
+      res.status(502).json({ error: (err as Error).message });
+    }
+  };
+
   list = async (req: Request, res: Response) => {
     res.json(automationEngine.getAutomations());
   };

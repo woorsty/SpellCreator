@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { translate } from "@repo/i18n";
 import type {
   CombatState,
   Combatant,
   Condition,
   CharacterSheet,
+  ActionEntry,
 } from "@repo/domain";
 import { useCombatStore } from "../combatStore";
+import { useActionEventStore } from "../../eventActions/store/ActionEventStore";
+import { findFiringActionEventRules } from "../../eventActions/utils/actionEventMatching";
+import type { ActionContext, ActionTargetType } from "../../eventActions/types";
+import { ActionButtons } from "./ActionButtons";
+import { ActionEventAssignmentDialog } from "../../eventActions/components/ActionEventAssignmentDialog";
 import { CombatantCard } from "./CombatantCard";
 import { AddCombatantForm } from "./AddCombatantForm";
 import { AddCreaturesFromList } from "./AddCreaturesFromList";
@@ -77,6 +83,8 @@ export function CombatView({ combat }: { combat: CombatState }) {
     cancelInitiative,
   } = useCombatStore();
 
+  const { rules, fireAction } = useActionEventStore();
+
   const navigate = useNavigate();
 
   const sorted = [...(combat.combatants ?? [])].sort(
@@ -86,6 +94,17 @@ export function CombatView({ combat }: { combat: CombatState }) {
   const [selectedId, setSelectedId] = useState<string | undefined>(active?.id);
   const [selectedMonsterName, setSelectedMonsterName] = useState<string | null>(null);
   const [selectedEncounterId, setSelectedEncounterId] = useState<string | null>(null);
+  const [actionEventContext, setActionEventContext] = useState<ActionContext | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{
+    message: string;
+    tone: "success" | "error" | "info";
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (!actionFeedback) return;
+    const timer = window.setTimeout(() => setActionFeedback(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [actionFeedback]);
 
   const [showAddForm, setShowAddForm] = useState(false);
 const [showSaveEncounter, setShowSaveEncounter] = useState(false);
@@ -211,6 +230,43 @@ const [savePlayers, setSavePlayers] = useState(false);
 
   const handleApplyCondition = (combatantId: string) => {
     setShowConditionDialog({ open: true, combatantId });
+  };
+
+  const handleActionClick = async (
+    action: ActionEntry,
+    actionType: ActionTargetType,
+  ) => {
+    if (!selected) return;
+    const context: ActionContext = {
+      combatant: selected,
+      action,
+      actionType,
+    };
+    setActionFeedback(null);
+
+    try {
+      const firing = findFiringActionEventRules(rules, context);
+      if (firing.length === 0) {
+        setActionEventContext(context);
+        return;
+      }
+
+      const result = await fireAction(context);
+      setActionFeedback({
+        message:
+          result.fired > 0
+            ? `Aktion ausgelöst (${result.fired} Regel/Regeln${
+                result.failed > 0 ? `, ${result.failed} Fehler` : ""
+              }).`
+            : "Keine Regel ausgelöst.",
+        tone: result.failed > 0 ? "error" : "success",
+      });
+    } catch (err) {
+      setActionFeedback({
+        message: `Aktion konnte nicht ausgeführt werden: ${(err as Error).message}`,
+        tone: "error",
+      });
+    }
   };
 
   const handleDrop = async (toIndex: number) => {
@@ -502,6 +558,30 @@ const [savePlayers, setSavePlayers] = useState(false);
           </div>
         </div>
       </Card>
+
+      {actionFeedback && (
+        <div className="fixed bottom-4 right-4 z-[60] w-[min(24rem,calc(100vw-2rem))]">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`flex items-start gap-3 rounded-lg border px-3 py-2 text-sm shadow-dnd ${
+              actionFeedback.tone === "error"
+                ? "border-red-500/40 bg-surface text-text"
+                : "border-border bg-surface text-text"
+            }`}
+          >
+            <span className="flex-1">{actionFeedback.message}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setActionFeedback(null)}
+              aria-label="Hinweis schließen"
+            >
+              ✕
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-1 min-h-0">
         {/* Left: tabs */}
@@ -866,22 +946,22 @@ const [savePlayers, setSavePlayers] = useState(false);
                   ))}
                 </div>
               ) : null}
-              {selected.actions?.length ? (
-                <div className="mt-2">
-                  <div className="font-medium text-text mb-1">Aktionen</div>
-                  {selected.actions.map((a, i) => (
-                    <div key={i} className="mb-2 p-2 bg-surface-2 rounded">
-                      <span className="font-medium text-text">{a.name}</span>
-                      {a.damageType ? (
-                        <span className="text-text-muted text-xs ml-1">
-                          ({translate(`damage_type.${a.damageType}`)})
-                        </span>
-                      ) : null}
-                      <div className="text-text-muted">{a.description}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
+{selected && (
+                <>
+                  <ActionButtons
+                    combatant={selected}
+                    rules={rules}
+                    onAction={handleActionClick}
+                  />
+                  <div className="pt-2 border-t border-border">
+                    <Button variant="ghost" size="sm" asChild className="w-full">
+                      <Link to="/combat/event-actions/action-events">
+                        ⚡ Aktions-Events verwalten
+                      </Link>
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           ) : (
             <div className="text-text-muted text-sm">Keine Auswahl</div>
@@ -1065,6 +1145,27 @@ const [savePlayers, setSavePlayers] = useState(false);
             </Button>
           </div>
         </Dialog>
+      )}
+      {actionEventContext && (
+        <ActionEventAssignmentDialog
+          open
+          context={actionEventContext}
+          onClose={() => setActionEventContext(null)}
+          onFired={(result) =>
+            setActionFeedback({
+              message: `Aktion ausgelöst (${result.fired} Regel/Regeln${
+                result.failed > 0 ? `, ${result.failed} Fehler` : ""
+              }).`,
+              tone: result.failed > 0 ? "error" : "success",
+            })
+          }
+          onDeleted={() =>
+            setActionFeedback({
+              message: "Aktions-Event gelöscht.",
+              tone: "info",
+            })
+          }
+        />
       )}
     </div>
   );

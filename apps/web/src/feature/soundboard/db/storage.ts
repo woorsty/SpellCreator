@@ -8,7 +8,8 @@ const STORE_BLOBS = "blobs";
 type StoreName = typeof STORE_SCENES | typeof STORE_SOUNDS | typeof STORE_BLOBS;
 
 interface IDBStore {
-  getAll<T>(): Promise<T[]>;
+  getAll<T>(store: StoreName): Promise<T[]>;
+  get<T>(store: StoreName, id: string): Promise<T | undefined>;
   put(store: StoreName, value: unknown): Promise<void>;
   delete(store: StoreName, id: string): Promise<void>;
   clear(store: StoreName): Promise<void>;
@@ -54,12 +55,25 @@ function tx(storeNames: StoreName[], mode: IDBTransactionMode = "readonly") {
 }
 
 export const store: IDBStore = {
-  async getAll<T>(): Promise<T[]> {
+  async getAll<T>(storeName: StoreName): Promise<T[]> {
     const db = await getDB();
-    const tx = db.transaction([STORE_SCENES, STORE_SOUNDS, STORE_BLOBS], "readonly");
+    const tx = db.transaction([storeName], "readonly");
+    const store = tx.objectStore(storeName);
     return new Promise((resolve, reject) => {
-      tx.oncomplete = () => resolve([] as T[]);
-      tx.onerror = () => reject(tx.error);
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result as T[]);
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async get<T>(storeName: StoreName, id: string): Promise<T | undefined> {
+    const db = await getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([storeName], "readonly");
+      const store = tx.objectStore(storeName);
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result as T | undefined);
+      request.onerror = () => reject(request.error);
     });
   },
 

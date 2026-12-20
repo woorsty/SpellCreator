@@ -11,6 +11,7 @@ export const createAutomationRouter = () => {
   router.patch("/:id", controller.update);
   router.delete("/:id", controller.delete);
   router.post("/:id/enabled", controller.setEnabled);
+  router.post("/ha/service", controller.haService);
   router.get("/:id/history", controller.history);
 
   return router;
