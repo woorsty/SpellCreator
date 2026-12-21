@@ -191,6 +191,35 @@ export function useStorage() {
     [service]
   );
 
+  const importSounds = useCallback(
+    async (
+      items: Array<{ file: File; name: string }>,
+      type: SoundType = "oneshot",
+      ambienceType?: AmbienceType
+    ): Promise<{
+      imported: Sound[];
+      failed: Array<{ file: File; message: string }>;
+    }> => {
+      const imported: Sound[] = [];
+      const failed: Array<{ file: File; message: string }> = [];
+
+      for (const { file, name } of items) {
+        try {
+          const sound = await importSound(file, name, type, ambienceType);
+          imported.push(sound);
+        } catch (err) {
+          failed.push({
+            file,
+            message: (err as Error).message,
+          });
+        }
+      }
+
+      return { imported, failed };
+    },
+    [importSound]
+  );
+
   const updateSound = useCallback(
     (sound: Sound) => {
       service
@@ -412,6 +441,7 @@ export function useStorage() {
     setAmbiencePlaylist,
     exportDatabase,
     importDatabase,
+    importSounds,
     pickAndImportDatabase,
   };
 }

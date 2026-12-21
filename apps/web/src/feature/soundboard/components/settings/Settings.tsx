@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from "react";
-import type { SoundType, Scene, AmbienceType } from "../../types";
+import type { Sound, SoundType, Scene, AmbienceType } from "../../types";
 import { DEFAULT_COLORS } from "../../types";
 import { SoundImport } from "../import/SoundImport";
+import { SoundBulkImport } from "../import/SoundBulkImport";
 
 interface SettingsProps {
   onImportSound: (
@@ -10,11 +11,23 @@ interface SettingsProps {
     type: SoundType,
     ambienceType?: AmbienceType
   ) => void | Promise<void>;
+  onImportSounds: (
+    items: Array<{ file: File; name: string }>,
+    type: SoundType
+  ) => Promise<{
+    imported: Sound[];
+    failed: Array<{ file: File; message: string }>;
+  }>;
   onCreateScene: (name: string, color: string, category?: string) => void;
   scenes: Scene[];
 }
 
-export function Settings({ onImportSound, onCreateScene, scenes }: SettingsProps) {
+export function Settings({
+  onImportSound,
+  onImportSounds,
+  onCreateScene,
+  scenes,
+}: SettingsProps) {
   const [soundName, setSoundName] = useState("");
   const [soundType, setSoundType] = useState<SoundType>("oneshot");
   const [ambienceType, setAmbienceType] = useState<AmbienceType>("explore");
@@ -62,6 +75,8 @@ export function Settings({ onImportSound, onCreateScene, scenes }: SettingsProps
       {activeTab === "import" && (
         <div className="settings-content">
           <SoundImport onImported={handleImportSound} />
+
+          <SoundBulkImport onImportSounds={onImportSounds} />
         </div>
       )}
 

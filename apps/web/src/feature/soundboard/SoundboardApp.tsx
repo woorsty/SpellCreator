@@ -22,6 +22,7 @@ export function SoundboardApp() {
     updateScene,
     updateSound,
     importSound,
+    importSounds,
     assignSoundToScene,
     removeSoundFromScene,
     setAmbiencePlaylist,
@@ -92,6 +93,32 @@ export function SoundboardApp() {
       }
     },
     [importSound, setError]
+  );
+
+  const handleImportSounds = useCallback(
+    async (
+      items: Array<{ file: File; name: string }>,
+      type: "ambience" | "oneshot"
+    ) => {
+      try {
+        const result = await importSounds(items, type);
+        const { imported, failed } = result;
+        if (imported.length > 0) {
+          setImportSuccess(`${imported.length} Sound(e) importiert`);
+          setTimeout(() => setImportSuccess(null), 4000);
+        }
+        if (failed.length > 0) {
+          setError(
+            `${failed.length} von ${items.length} Datei(en) konnten nicht importiert werden.`
+          );
+        }
+        return result;
+      } catch (err) {
+        setError("Bulk-Import fehlgeschlagen: " + (err as Error).message);
+        throw err;
+      }
+    },
+    [importSounds, setError, setImportSuccess]
   );
 
   const handleEditCurrentScene = useCallback(() => {
@@ -344,6 +371,7 @@ export function SoundboardApp() {
         {activeTab === "import" && (
           <Settings
             onImportSound={handleImportSound}
+            onImportSounds={handleImportSounds}
             onCreateScene={handleCreateScene}
             scenes={scenes}
           />

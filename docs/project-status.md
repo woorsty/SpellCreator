@@ -49,6 +49,14 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
   - `actionEventTransfer.ts`: Export-Format, Parsing/Validierung und Merge-Helfer
   - `ActionEventEditor.tsx`: Prefill von `actionType`/`actionName` über Query-Parameter, Sync des bestehenden Rules nach Laden, Wiederverwendung der gemeinsamen Ziel-Labels
   - `soundboard/db/storage.ts`: `getAll(store)` liest jetzt den gewählten Object Store korrekt; `get(store,id)` ergänzt (vorher war `getAll` eine leere Liste)
+- **Soundboard Bulk-Upload (2026-12-20):**
+  - `hooks/useStorage.ts`: `importSounds(items, type, ambienceType?)` importiert mehrere Audiodateien sequenziell; `items` ist `Array<{ file: File; name: string }>`; Sounds werden mit `sceneIds: []` (unassigned) gespeichert, sodass die Szene später im Szenen-Editor zugeordnet werden kann; gibt `{ imported, failed }` zurück für granulares Feedback
+  - `components/import/SoundBulkImport.tsx`: neue Komponente mit Multi-File-Input (`multiple`, `accept="audio/*"`), pro Datei: Namen-Input (editierbar), Play/Stop-Button (Vorspielen vor dem Import), Entfernen-Button, Typ-Toggle (One-Shot/Ambience), Import-Button mit Ladezustand und Erfolgs-/Fehleranzeige
+  - `components/settings/Settings.tsx`: `onImportSounds`-Prop-Typ auf `Array<{ file: File; name: string }>` angepasst, `SoundBulkImport` im Import-Tab gerendert
+  - `SoundboardApp.tsx`: `handleImportSounds` verdrahtet, zeigt Erfolgs-/Fehler-Feedback über bestehende `importSuccess`/`error`-Bereiche
+  - `SoundboardApp.css`: Styles für `.file-list-item` (Flex-Layout), `.file-name-input`, `.file-info`, `.file-actions`, `.icon-btn.play` ergänzt
+  - Tests: `SoundBulkImport.test.tsx` (14 Tests, alle grün)
+  - Verifikation: `pnpm --filter @repo/web exec tsc --noEmit` grün; `pnpm --filter @repo/web build` grün; alle Soundboard-Tests (42 Tests in 5 Dateien) grün
   - Tests: `actionEventMatching.test.ts`, `executeEventActions.test.ts`, `actionEventTransfer.test.ts`, `ActionEventStore.test.ts`, `ActionEventList.test.tsx`, `CombatView.actionEvents.test.tsx` (Ausführung, keine Regel, Bedingung nicht erfüllt, Bedingung speichern und ausführen, Icon für aktive/inaktive/fremde Kreatur, Bearbeiten/Löschen im Zuweisungsdialog, Import/Export)
   - Verifikation: `pnpm --filter @repo/web exec tsc --noEmit` grün; `pnpm --filter @repo/web build` grün; Web-Tests ohne `CharacterCreator.test.tsx`: 30 Dateien / 166 Tests grün. `CharacterCreator.test.tsx` hat 2 vorbestehende Fehler (unabhängig)
 
