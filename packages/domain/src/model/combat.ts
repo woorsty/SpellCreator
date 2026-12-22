@@ -177,6 +177,7 @@ export type CombatEventType =
   | "resource.changed"
   | "encounter.loaded"
   | "encounter.saved"
+  | "encounter.deleted"
   | `custom:${string}`;
 
 export interface CombatEventPayload<T extends CombatEventType = CombatEventType> {
@@ -252,7 +253,7 @@ export interface Automation {
   condition?: string; // JavaScript expression
   code: string; // JavaScript code
   lastRun?: string;
-  lastStatus: "idle" | "running" | "success" | "error";
+  lastStatus: "idle" | "running" | "success" | "error" | "timeout";
   lastError?: string;
   createdAt: string;
   updatedAt: string;

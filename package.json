@@ -6,8 +6,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -n TYPES,SERVER,WEB -c yellow,blue,green \"pnpm -r exec tsc -b --watch\" \"pnpm --filter server dev\" \"pnpm --filter web dev\"",
-    "dev:old": "concurrently -n TYPES,SERVER,WEB -c blue,green \"pnpm --filter server dev\" \"pnpm --filter web dev\"",
+    "predev": "pnpm --filter @repo/domain build && pnpm --filter @repo/i18n build",
+    "dev": "concurrently -n TYPES,SERVER,WEB -c yellow,blue,green \"pnpm -r exec tsc --noEmit --watch\" \"pnpm --filter server dev\" \"pnpm --filter web dev\"",
+    "dev:old": "concurrently -n SERVER,WEB -c blue,green \"pnpm --filter server dev\" \"pnpm --filter web dev\"",
     "build": "pnpm -r run build",
     "clean": "pnpm -r run clean",
     "deploy": "pnpm run build && pnpm run deploy:pib",
