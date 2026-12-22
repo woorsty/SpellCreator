@@ -27,6 +27,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
   - `apps/web/src/feature/combat/components/CombatantCard.tsx`: Kompaktere Einträge (p-2.5 statt p-4, w-9/h-9 statt w-10/h-10, kleinere Schriften, reduzierte Abstände)
   - `apps/web/src/feature/combat/player/PlayerCombatantCard.tsx`: Kompaktere Einträge (gleiche Anpassungen wie CombatantCard)
   - `packages/domain/dist/model/character-sheet.d.ts`: Manuell aktualisiert (Build-Problem mit dist/Input-Überschneidung)
+  - **Bild-Upload UX-Fixes (2026-12-22):**
+    - `apps/web/src/feature/combat/components/AddCombatantForm.tsx`: Auto-Upload bei Dateiauswahl (kein separater "Bild hochladen"-Button mehr); Fehlerbehandlung bei fehlendem Server-Charakter (lokale Vorschau beibehalten, "Erneut versuchen"-Button); Kontrast-Fix für Datei-Button-Text (`file:text-white` statt `file:text-primary`)
+    - `apps/web/src/component/character/creator/step/BasicInfoTab.tsx`: Gleiche UX-Fixes (Auto-Upload, graceful Error-Handling, Kontrast-Fix)
+  - **Bild-Upload Stale-Closure-Fix (2026-12-22):**
+    - `apps/web/src/feature/combat/components/AddCombatantForm.tsx`: Datei direkt an `handleUploadImage(file, blobUrl)` übergeben statt über State (Stale-Closure-Bug behoben); Blob-URL als Fallback für `imageUrl` bei fehlgeschlagenem Upload, damit das Bild in der Initiativliste angezeigt wird und beim Wiederöffnen des Editors erhalten bleibt
+    - `apps/web/src/component/character/creator/step/BasicInfoTab.tsx`: Gleicher Fix für Konsistenz
 - Kampf-Manager Verbesserungen (2026-12-20):
   - `packages/domain/src/model/combat.ts`: `Combatant.passivePerception` und `ActionEntry.damageType` (optional) ergänzt; `movementRate`-Kommentar auf Meter korrigiert
   - `creatureToCombatant.ts`: mappt `passivePerception`, `species.speed` → `movementRate` und `attack.damageType` → Action
@@ -75,7 +81,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste) - abgeschlossen
+- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste, Bild-Upload UX) - abgeschlossen
 
 ## Next Steps
 

@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 **/tsconfig.tsbuildinfo
+*.tsbuildinfo
 node_modules
 dist
 dist-ssr
@@ -30,3 +31,4 @@ apps/server/data/article/*
 apps/server/data/combats/*
 apps/server/data/characters/*
 apps/server/data/monsters/custom/*
+apps/web/tsconfig.tsbuildinfo

@@ -99,14 +99,17 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
     setSelectedImage(file);
     setImageError(null);
     if (file) {
-      setImagePreview(URL.createObjectURL(file));
+      const blobUrl = URL.createObjectURL(file);
+      setImagePreview(blobUrl);
+      void handleUploadImage(file, blobUrl);
     } else {
       setImagePreview(null);
     }
   };
 
-  const handleUploadImage = async () => {
-    if (!selectedImage) return;
+  const handleUploadImage = async (file?: File, blobUrl?: string) => {
+    const imageFile = file ?? selectedImage;
+    if (!imageFile) return;
     const name = character.name.trim();
     if (!name) {
       setImageError("Bitte zuerst einen Namen eingeben");
@@ -115,12 +118,17 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
     setUploading(true);
     setImageError(null);
     try {
-      const { url } = await CreatureApi.uploadCharacterImage(name, selectedImage);
+      const { url } = await CreatureApi.uploadCharacterImage(name, imageFile);
       updateField("imageUrl", url);
       setImagePreview(url);
       setSelectedImage(null);
     } catch (err) {
+      // Upload fehlgeschlagen (z. B. Charakter existiert noch nicht auf dem Server).
+      // Lokale Blob-URL als Fallback verwenden, damit das Bild trotzdem angezeigt wird.
       setImageError((err as Error).message || "Bild konnte nicht hochgeladen werden");
+      if (blobUrl) {
+        updateField("imageUrl", blobUrl);
+      }
     } finally {
       setUploading(false);
     }
@@ -297,24 +305,23 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
                   onChange={handleImageChange}
                   className="block w-full text-sm text-text-muted
                   file:mr-4 file:py-2 file:px-4 file:rounded file:border-0
-                  file:text-sm file:font-semibold file:bg-primary file:text-primary
+                  file:text-sm file:font-semibold file:bg-primary file:text-white
                   hover:file:bg-primary/90"
                 />
               </div>
-              {selectedImage && !uploading ? (
-                <Button
-                  size="sm"
-                  onClick={handleUploadImage}
-                  disabled={!character.name.trim()}
-                >
-                  Bild hochladen
-                </Button>
-              ) : uploading ? (
+              {selectedImage && uploading ? (
                 <Button size="sm" disabled>
                   Wird hochgeladen…
                 </Button>
-              ) : null}
-              {imagePreview && !selectedImage ? (
+              ) : imageError ? (
+                <Button
+                  size="sm"
+                  onClick={() => handleUploadImage()}
+                  disabled={!character.name.trim()}
+                >
+                  Erneut versuchen
+                </Button>
+              ) : imagePreview && !uploading ? (
                 <Button
                   size="sm"
                   variant="secondary"

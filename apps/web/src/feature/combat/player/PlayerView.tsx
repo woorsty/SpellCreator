@@ -67,23 +67,8 @@ export function PlayerView() {
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-surface">
       <Card variant="elevated" className="shrink-0">
-        <div className="flex items-center justify-between gap-4 p-3">
+        <div className="flex items-center justify-between gap-4 p-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-serif font-bold text-text">
-              {combat.name}
-            </h1>
-            <Badge
-              variant={
-                combat.status === "active"
-                  ? "success"
-                  : combat.status === "paused"
-                    ? "warning"
-                    : "default"
-              }
-              className="px-2 py-0.5 text-xs font-bold"
-            >
-              {status.label}
-            </Badge>
             <span className="text-text-muted text-sm font-serif">
               Runde {combat.round}
             </span>
