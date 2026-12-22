@@ -101,6 +101,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 - `pnpm -r exec tsc -b` fails with 2 pre-existing server errors in untouched server code
 - Bedingungen werden per `new Function` im Browser ausgewertet; akzeptabel für lokalen DM-Client, aber keine serverseitige Isolierung
 
+## Build Stability (neu)
+
+- `package.json`: `prebuild: pnpm clean` entfernt alle `dist/`-Artefakte vor jedem Build. Das behebt `TS5055: Cannot write file ... because it would overwrite input file`, das durch stale `dist/` nach einem Pull mit geänderten Quellen auftritt (`dist` ist gitignored und bleibt lokal liegen).
+- `package.json`: `build` baut Pakete in Abhängigkeitsreihenfolge (`@repo/domain` → `@repo/i18n` → `@repo/server` → `@repo/web`), statt `pnpm -r run build` (keine Garantie für Reihenfolge).
+- Nach einem Pull auf einem neuen PC ist `pnpm install` erforderlich, damit die `@repo/*`-Workspace-Symlinks in `node_modules/` erzeugt werden.
+
 ## Important Decisions
 
 | Decision | Reason | Reference |
