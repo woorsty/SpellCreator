@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { CombatState } from "@repo/domain";
 import { CombatApi } from "../../../api/combat-api";
@@ -12,6 +12,8 @@ export function PlayerView() {
   const { combatId } = useParams<{ combatId: string }>();
   const [combat, setCombat] = useState<CombatState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const activeCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!combatId) return;
@@ -34,6 +36,17 @@ export function PlayerView() {
       clearInterval(interval);
     };
   }, [combatId]);
+
+  // Smooth scroll to active creature when it changes
+  useEffect(() => {
+    if (activeCardRef.current && scrollContainerRef.current) {
+      activeCardRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest",
+      });
+    }
+  }, [combat?.currentTurnIndex, combat?.round]);
 
   if (error) {
     return (
@@ -77,19 +90,23 @@ export function PlayerView() {
         </div>
       </Card>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-3 space-y-3">
         {sorted.length === 0 && (
           <div className="py-10 text-center text-text-muted text-sm">
             Keine Kreaturen im Kampf.
           </div>
         )}
         {sorted.map((c) => (
-          <PlayerCombatantCard
+          <div
             key={c.id}
-            combatant={c}
-            isActive={c.id === active?.id}
-            isDead={c.isDead}
-          />
+            ref={c.id === active?.id ? activeCardRef : undefined}
+          >
+            <PlayerCombatantCard
+              combatant={c}
+              isActive={c.id === active?.id}
+              isDead={c.isDead}
+            />
+          </div>
         ))}
       </div>
     </div>

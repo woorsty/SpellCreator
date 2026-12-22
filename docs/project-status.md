@@ -33,6 +33,8 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
   - **Bild-Upload Stale-Closure-Fix (2026-12-22):**
     - `apps/web/src/feature/combat/components/AddCombatantForm.tsx`: Datei direkt an `handleUploadImage(file, blobUrl)` übergeben statt über State (Stale-Closure-Bug behoben); Blob-URL als Fallback für `imageUrl` bei fehlgeschlagenem Upload, damit das Bild in der Initiativliste angezeigt wird und beim Wiederöffnen des Editors erhalten bleibt
     - `apps/web/src/component/character/creator/step/BasicInfoTab.tsx`: Gleicher Fix für Konsistenz
+  - **Spieleransicht Auto-Scroll (2026-12-22):**
+    - `apps/web/src/feature/combat/player/PlayerView.tsx`: Smooth-Scroll zur aktiven Kreatur via `scrollIntoView({ behavior: "smooth", block: "center" })`; Refs auf Scroll-Container und aktive Karte; Auslösung bei Änderung von `currentTurnIndex` oder `round`
 - Kampf-Manager Verbesserungen (2026-12-20):
   - `packages/domain/src/model/combat.ts`: `Combatant.passivePerception` und `ActionEntry.damageType` (optional) ergänzt; `movementRate`-Kommentar auf Meter korrigiert
   - `creatureToCombatant.ts`: mappt `passivePerception`, `species.speed` → `movementRate` und `attack.damageType` → Action
@@ -81,7 +83,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste, Bild-Upload UX) - abgeschlossen
+- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste, Bild-Upload UX, Spieleransicht Auto-Scroll) - abgeschlossen
 
 ## Next Steps
 
