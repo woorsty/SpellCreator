@@ -77,6 +77,7 @@ export function CombatView({ combat }: { combat: CombatState }) {
     saveEncounter,
     deleteEncounter,
     importBundle,
+    error,
     reorderInitiative,
     pendingInitiative,
     submitInitiative,
@@ -407,12 +408,15 @@ const [savePlayers, setSavePlayers] = useState(false);
       const text = await file.text();
       const bundle = parseImprovedInitiative(JSON.parse(text));
       await importBundle(bundle);
+      const storeError = useCombatStore.getState().error;
       const parts = [
         `${bundle.monsters.length} Monster`,
         `${bundle.players.length} Spieler`,
         `${bundle.encounters.length} Encounters`,
       ];
-      alert(`Import abgeschlossen: ${parts.join(", ")}`);
+      let message = `Import abgeschlossen: ${parts.join(", ")}`;
+      if (storeError) message += `\n\nFehler: ${storeError}`;
+      alert(message);
     } catch (err) {
       alert("Import fehlgeschlagen: " + (err as Error).message);
     } finally {

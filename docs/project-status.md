@@ -105,6 +105,8 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 - `apps/web/src/feature/combat/utils/improvedInitiativeImport.ts`: Importierte Kreaturen aus improved-initiative.json landen nie im Ordner "Standard" (der ist nur für vorprogrammierte Kreaturen vorbehalten); `resolveFolder` mapped `undefined`/`"Standard"` auf `"Eigene"` für Monster, Encounter und Spielercharaktere. Importierte Monster erhalten `source: "custom"` und werden damit unter `data/monsters/custom` gespeichert, statt vorprogrammierte SRD-Monster in `data/monsters/default` mit gleichem Namen zu überschreiben (war: "nicht alle Monster übernommen" + Zerstörung von SRD-Inhalten).
 - `apps/web/src/feature/combat/utils/improvedInitiativeImport.test.ts`: neue Tests für `parseImprovedInitiative` (source/custom, Ordner niemals "Standard" für Monster, Encounter, Spieler).
+- `apps/web/src/feature/combat/combatStore.ts` `importBundle`: Monster werden jetzt einzeln verarbeitet – ein fehlgeschlagenes Monster bricht den gesamten Import nicht mehr ab (Fehler werden gesammelt). Spielercharaktere und Encounters werden ausschließlich lokal (Store/localStorage via zustand persist) gespeichert, niemals auf dem Server (`saveCharacter`/`CombatApi.saveEncounter` entfernt). Einzelne Entity-Fehler landen im Store-`error`, nicht als Abbruch.
+- `apps/web/src/feature/combat/components/CombatView.tsx`: Import-Alert zeigt nun zusätzlich Store-Fehler (z. B. welches Monster warum fehlgeschlagen ist) neben den Erfolgszahlen an.
 - Verifikation: `vitest run` im betroffenen Bereich 29/29 grün; `tsc --noEmit` grün; gesamtes Web-Test-Suite außer den vorbestehenden `CharacterCreator`-Fehlern grün.
 
 ## Build Stability (neu)

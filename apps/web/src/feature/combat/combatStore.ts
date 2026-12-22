@@ -286,31 +286,47 @@ export const useCombatStore = create<CombatStore>()(
   importBundle: async (bundle) => {
     set({ loading: true, error: null });
     try {
+      const errors: string[] = [];
       for (const monster of bundle.monsters) {
-        await MonsterApi.createMonster(monster);
+        try {
+          await MonsterApi.createMonster(monster);
+        } catch (err) {
+          errors.push(`Monster "${monster.name}": ${(err as Error).message}`);
+        }
       }
       // Spielercharaktere und Encounters werden beim Import NUR lokal
       // (localStorage via zustand persist) gespeichert, niemals auf dem Server.
       for (const player of bundle.players) {
-        set((state) => ({
-          creatures: [
-            ...state.creatures.filter((c) => c.name !== player.name),
-            player,
-          ],
-        }));
+        try {
+          set((state) => ({
+            creatures: [
+              ...state.creatures.filter((c) => c.name !== player.name),
+              player,
+            ],
+          }));
+        } catch (err) {
+          errors.push(`Spieler "${player.name}": ${(err as Error).message}`);
+        }
       }
       for (const encounter of bundle.encounters) {
-        set((state) => ({
-          encounters: [
-            encounter,
-            ...state.encounters.filter((e) => e.id !== encounter.id),
-          ],
-        }));
+        try {
+          set((state) => ({
+            encounters: [
+              encounter,
+              ...state.encounters.filter((e) => e.id !== encounter.id),
+            ],
+          }));
+        } catch (err) {
+          errors.push(`Encounter "${encounter.name}": ${(err as Error).message}`);
+        }
       }
       await get().fetchMonsters();
       await get().fetchCreatures();
       await get().fetchEncounters();
       set({ loading: false });
+      if (errors.length > 0) {
+        set({ error: errors.join("; ") });
+      }
     } catch (err) {
       set({ error: (err as Error).message, loading: false });
       throw err;
