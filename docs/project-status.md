@@ -101,6 +101,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 - `pnpm -r exec tsc -b` fails with 2 pre-existing server errors in untouched server code
 - Bedingungen werden per `new Function` im Browser ausgewertet; akzeptabel für lokalen DM-Client, aber keine serverseitige Isolierung
 
+## Completed Work (this session)
+
+- `apps/web/src/feature/combat/utils/improvedInitiativeImport.ts`: Importierte Kreaturen aus improved-initiative.json landen nie im Ordner "Standard" (der ist nur für vorprogrammierte Kreaturen vorbehalten); `resolveFolder` mapped `undefined`/`"Standard"` auf `"Eigene"` für Monster, Encounter und Spielercharaktere. Importierte Monster erhalten `source: "custom"` und werden damit unter `data/monsters/custom` gespeichert, statt vorprogrammierte SRD-Monster in `data/monsters/default` mit gleichem Namen zu überschreiben (war: "nicht alle Monster übernommen" + Zerstörung von SRD-Inhalten).
+- `apps/web/src/feature/combat/utils/improvedInitiativeImport.test.ts`: neue Tests für `parseImprovedInitiative` (source/custom, Ordner niemals "Standard" für Monster, Encounter, Spieler).
+- Verifikation: `vitest run` im betroffenen Bereich 29/29 grün; `tsc --noEmit` grün; gesamtes Web-Test-Suite außer den vorbestehenden `CharacterCreator`-Fehlern grün.
+
 ## Build Stability (neu)
 
 - `package.json`: `prebuild: pnpm clean` entfernt alle `dist/`-Artefakte vor jedem Build. Das behebt `TS5055: Cannot write file ... because it would overwrite input file`, das durch stale `dist/` nach einem Pull mit geänderten Quellen auftritt (`dist` ist gitignored und bleibt lokal liegen).

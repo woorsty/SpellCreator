@@ -32,3 +32,5 @@ apps/server/data/combats/*
 apps/server/data/characters/*
 apps/server/data/monsters/custom/*
 apps/web/tsconfig.tsbuildinfo
+apps/web/tsconfig.tsbuildinfo
+apps/web/tsconfig.tsbuildinfo

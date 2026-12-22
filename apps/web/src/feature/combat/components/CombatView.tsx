@@ -433,9 +433,9 @@ const [savePlayers, setSavePlayers] = useState(false);
     <div className="absolute inset-0 flex flex-col overflow-hidden">
       {/* Header */}
       <Card variant="elevated" className="shrink-0">
-        <div className="flex items-center justify-between gap-4 p-3">
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl font-serif font-bold text-text">
+        <div className="flex items-center justify-between gap-2 p-2">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-serif font-bold text-text">
               {combat.name}
             </h1>
             <Badge
@@ -446,7 +446,7 @@ const [savePlayers, setSavePlayers] = useState(false);
                     ? "warning"
                     : "default"
               }
-              className="px-2 py-0.5 text-xs font-bold"
+              className="px-1.5 py-0 text-xs font-bold"
             >
               {status.label}
             </Badge>
@@ -455,7 +455,7 @@ const [savePlayers, setSavePlayers] = useState(false);
             </span>
             <span className="text-xs text-text-muted">DM-Ansicht</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <Button
               onClick={() => navigate("/")}
               variant="secondary"

@@ -289,11 +289,23 @@ export const useCombatStore = create<CombatStore>()(
       for (const monster of bundle.monsters) {
         await MonsterApi.createMonster(monster);
       }
+      // Spielercharaktere und Encounters werden beim Import NUR lokal
+      // (localStorage via zustand persist) gespeichert, niemals auf dem Server.
       for (const player of bundle.players) {
-        await get().saveCharacter(player);
+        set((state) => ({
+          creatures: [
+            ...state.creatures.filter((c) => c.name !== player.name),
+            player,
+          ],
+        }));
       }
       for (const encounter of bundle.encounters) {
-        await CombatApi.saveEncounter(encounter);
+        set((state) => ({
+          encounters: [
+            encounter,
+            ...state.encounters.filter((e) => e.id !== encounter.id),
+          ],
+        }));
       }
       await get().fetchMonsters();
       await get().fetchCreatures();

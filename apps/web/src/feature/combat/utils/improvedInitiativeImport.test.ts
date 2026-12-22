@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { CharacterSheet, Combatant, Encounter } from "@repo/domain";
-import { serializeToImprovedInitiative } from "./improvedInitiativeImport";
+import {
+  parseImprovedInitiative,
+  serializeToImprovedInitiative,
+} from "./improvedInitiativeImport";
 
 function makeCharacter(overrides: Partial<CharacterSheet> = {}): CharacterSheet {
   return {
@@ -267,5 +270,84 @@ describe("serializeToImprovedInitiative", () => {
         Name: "Aria",
       }),
     });
+  });
+});
+
+describe("parseImprovedInitiative", () => {
+  const baseStatBlock = {
+    Name: "Test",
+    HP: { Value: 10 },
+    AC: { Value: 12 },
+    Abilities: { Str: 10, Dex: 10, Con: 10, Int: 10, Wis: 10, Cha: 10 },
+  };
+
+  it("imports creatures as custom monsters with source custom", () => {
+    const root = {
+      "Creatures.m1": { ...baseStatBlock, Name: "Goblin", Path: "Sumpf" },
+    };
+    const result = parseImprovedInitiative(root);
+
+    expect(result.monsters).toHaveLength(1);
+    expect(result.monsters[0].name).toBe("Goblin");
+    expect(result.monsters[0].type).toBe("npc");
+    expect(result.monsters[0].source).toBe("custom");
+    expect(result.monsters[0].folder).toBe("Sumpf");
+    expect(result.players).toHaveLength(0);
+    expect(result.encounters).toHaveLength(0);
+  });
+
+  it("never assigns the Standard folder to imported monsters", () => {
+    const root = {
+      "Creatures.m1": { ...baseStatBlock, Name: "A", Path: undefined },
+      "Creatures.m2": { ...baseStatBlock, Name: "B", Path: "Standard" },
+      "Creatures.m3": { ...baseStatBlock, Name: "C", Path: "Sumpf" },
+    };
+    const result = parseImprovedInitiative(root);
+
+    expect(result.monsters).toHaveLength(3);
+    expect(result.monsters.map((m) => m.folder)).toEqual([
+      "Eigene",
+      "Eigene",
+      "Sumpf",
+    ]);
+    expect(result.monsters.some((m) => m.folder === "Standard")).toBe(false);
+    expect(result.monsters.every((m) => m.source === "custom")).toBe(true);
+  });
+
+  it("never assigns the Standard folder to imported encounters", () => {
+    const root = {
+      "SavedEncounters.e1": {
+        Name: "Standard-Encounter",
+        Path: "Standard",
+        Combatants: [],
+      },
+      "SavedEncounters.e2": {
+        Name: "Ohne-Pfad",
+        Path: undefined,
+        Combatants: [],
+      },
+    };
+    const result = parseImprovedInitiative(root);
+
+    expect(result.encounters).toHaveLength(2);
+    expect(result.encounters[0].folder).toBe("Eigene");
+    expect(result.encounters[1].folder).toBeUndefined();
+    expect(result.encounters.some((e) => e.folder === "Standard")).toBe(false);
+  });
+
+  it("never assigns the Standard folder to imported player characters", () => {
+    const root = {
+      "PersistentCharacters.p1": {
+        Name: "Held",
+        Path: "Standard",
+        StatBlock: baseStatBlock,
+      },
+    };
+    const result = parseImprovedInitiative(root);
+
+    expect(result.players).toHaveLength(1);
+    expect(result.players[0].name).toBe("Held");
+    expect(result.players[0].folder).toBe("Eigene");
+    expect(result.players.some((p) => p.folder === "Standard")).toBe(false);
   });
 });

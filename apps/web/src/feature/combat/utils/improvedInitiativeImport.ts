@@ -8,6 +8,7 @@ import {
 } from "@repo/domain";
 
 const DEFAULT_FOLDER = "Eigene";
+const STANDARD_FOLDER = "Standard";
 const DEFAULT_SPEED = 9;
 
 type IiEntry = { Name?: string; Content?: string; Usage?: string };
@@ -112,6 +113,12 @@ function parseSpeed(speed: string[] | undefined): number {
     if (match) return Number(match[0]);
   }
   return DEFAULT_SPEED;
+}
+
+function resolveFolder(path: string | undefined): string | undefined {
+  if (!path) return undefined;
+  if (path === STANDARD_FOLDER) return DEFAULT_FOLDER;
+  return path;
 }
 
 function mapEntries(entries: IiEntry[] | undefined) {
@@ -279,9 +286,9 @@ export function parseImprovedInitiative(
       result.monsters.push(
         statBlockToCombatant(sb, {
           type: "npc",
-          folder: sb.Path || DEFAULT_FOLDER,
+          folder: resolveFolder(sb.Path) ?? DEFAULT_FOLDER,
           name: sanitizeName(sb.Name ?? ""),
-          source: "imported",
+          source: "custom",
         }),
       );
     } else if (
@@ -294,7 +301,7 @@ export function parseImprovedInitiative(
       result.players.push(
         statBlockToCharacterSheet(
           sb,
-          pc.Path || sb.Path,
+          resolveFolder(pc.Path || sb.Path),
           sanitizeName(pc.Name ?? sb.Name ?? ""),
         ),
       );
@@ -313,7 +320,7 @@ export function parseImprovedInitiative(
       result.encounters.push({
         id: enc.Id || uid(),
         name: enc.Name || "",
-        folder: enc.Path || undefined,
+        folder: resolveFolder(enc.Path),
         combatants,
         createdAt: now,
         updatedAt: now,
