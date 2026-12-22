@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import type { Combatant } from "@repo/domain";
 import { useCombatStore } from "../combatStore";
-import { AddCombatantForm } from "./AddCombatantForm";
+import { MonsterEditModal } from "./MonsterEditModal";
 import { Button } from "../../../component/ui/Button";
 import { Card } from "../../../component/ui/Card";
 import { Label } from "../../../component/ui/Label";
@@ -78,12 +78,9 @@ export function MonsterManager({ open, onClose }: MonsterManagerProps) {
 
   const handleSaveMonster = (monster: Omit<Combatant, "turnOrder">) => {
     if (editingMonster) {
-      updateMonster(getApiName(editingMonster), monster);
-    } else {
-      saveMonster(monster);
+      return updateMonster(getApiName(editingMonster), monster);
     }
-    setShowForm(false);
-    setEditingMonster(undefined);
+    return saveMonster(monster);
   };
 
   const handleAddToCombat = async (monster: Combatant) => {
@@ -124,24 +121,18 @@ export function MonsterManager({ open, onClose }: MonsterManagerProps) {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-surface p-4 rounded max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <AddCombatantForm
-              open={true}
-              monster={editingMonster}
-              onClose={() => setShowForm(false)}
-              onAdd={(combatant) => {
-                if (!editingMonster) {
-                  saveMonster(combatant);
-                  addMonsterToCombat(combatant);
-                }
-                setShowForm(false);
-                setEditingMonster(undefined);
-              }}
-              onSave={handleSaveMonster}
-            />
-          </div>
-        </div>
+        <MonsterEditModal
+          monster={editingMonster}
+          onClose={() => {
+            setShowForm(false);
+            setEditingMonster(undefined);
+          }}
+          onAdd={(combatant) => {
+            saveMonster(combatant);
+            addMonsterToCombat(combatant);
+          }}
+          onSave={handleSaveMonster}
+        />
       )}
 
       <div className="space-y-2">

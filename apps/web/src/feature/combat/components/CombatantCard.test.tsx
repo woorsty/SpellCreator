@@ -5,10 +5,16 @@ import type { Combatant } from "@repo/domain";
 import { CombatantCard } from "./CombatantCard";
 
 const mockUpdateCombatant = vi.fn();
+const mockUpdateMonster = vi.fn();
+const mockSaveMonster = vi.fn();
+const mockFetchCreatures = vi.fn();
 const mockUseCombatStore = vi.fn();
 
 vi.mock("../combatStore", () => ({
-  useCombatStore: () => mockUseCombatStore(),
+  useCombatStore: (selector?: any) => {
+    const state = mockUseCombatStore();
+    return selector ? selector(state) : state;
+  },
 }));
 
 const baseCombatant: Combatant = {
@@ -25,6 +31,13 @@ const baseCombatant: Combatant = {
   turnOrder: 0,
 } as any;
 
+const baseMonster: Combatant = {
+  ...baseCombatant,
+  source: "custom",
+  senses: [],
+  isConcentrating: false,
+};
+
 function renderCard(combatant: Combatant = baseCombatant) {
   mockUseCombatStore.mockReturnValue({
     changeHp: vi.fn(),
@@ -33,6 +46,11 @@ function renderCard(combatant: Combatant = baseCombatant) {
     removeCondition: vi.fn(),
     removeCombatant: vi.fn(),
     updateCombatant: mockUpdateCombatant,
+    updateMonster: mockUpdateMonster,
+    saveMonster: mockSaveMonster,
+    fetchCreatures: mockFetchCreatures,
+    creatures: [],
+    monsters: [baseMonster],
   });
   return render(
     <CombatantCard combatant={combatant} isActive={false} isDead={false} />,
@@ -42,6 +60,9 @@ function renderCard(combatant: Combatant = baseCombatant) {
 describe("CombatantCard", () => {
   beforeEach(() => {
     mockUpdateCombatant.mockReset();
+    mockUpdateMonster.mockReset();
+    mockSaveMonster.mockReset();
+    mockFetchCreatures.mockReset();
     mockUseCombatStore.mockReset();
     document.body.innerHTML = "";
   });
@@ -54,5 +75,12 @@ describe("CombatantCard", () => {
     fireEvent.change(input, { target: { value: "Goblin (Elite)" } });
     fireEvent.blur(input);
     expect(mockUpdateCombatant).toHaveBeenCalledWith("c-1", { name: "Goblin (Elite)" });
+  });
+
+  it("should_open_full_edit_dialog_when_pencil_clicked", () => {
+    renderCard();
+    fireEvent.click(screen.getByLabelText(/Kreatur Goblin bearbeiten/i));
+    expect(screen.getByText("Kreatur bearbeiten")).toBeTruthy();
+    expect(mockUpdateCombatant).not.toHaveBeenCalled();
   });
 });

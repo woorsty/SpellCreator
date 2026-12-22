@@ -351,6 +351,17 @@ router.put("/monsters/:name", (req, res) => {
     const fileName = `${monsterToSave.name}.json`;
     const filePath = path.join(targetPath, fileName);
     fs.writeFileSync(filePath, JSON.stringify(monsterToSave, null, 2));
+    // Bei einer Umbenennung die alte Datei entfernen, sonst entsteht ein Duplikat.
+    if (
+      monsterToSave.name !== req.params.name &&
+      found.filePath !== filePath
+    ) {
+      try {
+        fs.unlinkSync(found.filePath);
+      } catch {
+        // Alte Datei bereits entfernt (z. B. Quelle gewechselt) – ignorieren.
+      }
+    }
     if (oldImageUrl && oldImageUrl !== monsterToSave.imageUrl) {
       deleteMonsterImage(oldImageUrl);
     }

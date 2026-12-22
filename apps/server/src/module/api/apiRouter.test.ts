@@ -199,6 +199,26 @@ describe("Monster image upload API", () => {
     expect(files[0]).not.toContain("test1");
   });
 
+  it("should rename a monster when the name changes via PUT", async () => {
+    const oldName = "Testgoblin";
+    const newName = "Testgoblin-elite";
+    await createCustomMonster(app, oldName);
+
+    await supertest(app)
+      .put(`/api/monsters/${oldName}`)
+      .send({ name: newName, type: "npc", hp: 20, maxHp: 20, armorClass: 16 })
+      .expect(200);
+
+    const customFiles = await fs.readdir(CUSTOM_DIR);
+    expect(customFiles).toEqual([`${newName}.json`]);
+
+    const updated = JSON.parse(
+      await fs.readFile(path.join(CUSTOM_DIR, `${newName}.json`), "utf-8"),
+    );
+    expect(updated.name).toBe(newName);
+    expect(updated.maxHp).toBe(20);
+  });
+
   it("should delete image via DELETE /image endpoint", async () => {
     const name = "Testgoblin";
     await createCustomMonster(app, name);

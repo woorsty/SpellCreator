@@ -6,6 +6,7 @@ import { HPBar } from "./HPBar";
 import { Badge } from "../../../component/ui/Badge";
 import { Button } from "../../../component/ui/Button";
 import { ApplyConditionDialog } from "./ApplyConditionDialog";
+import { CombatantEditDialog } from "./CombatantEditDialog";
 
 type CombatantCardProps = {
   combatant: Combatant;
@@ -48,6 +49,7 @@ export function CombatantCard({
 
   const [showConditionDialog, setShowConditionDialog] = useState(false);
   const [editingName, setEditingName] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [nameDraft, setNameDraft] = useState(combatant.name);
 
   const typeStyle = typeColors[combatant.type] || typeColors.npc;
@@ -245,13 +247,10 @@ export function CombatantCard({
             ⚡
           </button>
           <button
-            onClick={() => {
-              setNameDraft(combatant.name);
-              setEditingName(true);
-            }}
+            onClick={() => setShowEditDialog(true)}
             className="p-1 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
-            title="Umbenennen"
-            aria-label="Kreatur umbenennen"
+            title="Kreatur bearbeiten"
+            aria-label={`Kreatur ${combatant.name} bearbeiten`}
           >
             ✏️
           </button>
@@ -283,6 +282,12 @@ export function CombatantCard({
             open={showConditionDialog}
             onClose={() => setShowConditionDialog(false)}
             combatantId={combatant.id}
+          />
+        )}
+        {showEditDialog && (
+          <CombatantEditDialog
+            combatant={combatant}
+            onClose={() => setShowEditDialog(false)}
           />
         )}
       </div>

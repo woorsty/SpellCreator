@@ -84,10 +84,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 ## Current Work
 
 - Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste, Bild-Upload UX, Spieleransicht Auto-Scroll) - abgeschlossen
+- Initiative-Stift = vollständige Kreatur-Bearbeitung (2026-12-22): Stift-Button in der Initiativeliste öffnet jetzt den vollständigen Editor statt nur Umbenennen; Klick auf den Namen bleibt schnelles Umbenennen
 
 ## Next Steps
 
 - Unabhängiges Code-Review der Kampf-Manager-Änderungen (Encounter-Ordner, Charakter-Bilder, kompakte Karten) vor Merge
+- Unabhängiges Code-Review der neuen Initiative-Stift-Änderung (`CombatantEditDialog`, `AddCombatantForm`, Server-Rename) vor Merge
 - Dokumentation aktualisieren (i18n-Key `characterShow.export_all_data` fehlt noch in Übersetzungsdateien)
 - Optional: `CharacterCreator.test.tsx` vorbestehende Fehler beheben (2 Tests erwarten 1 POST, erhalten 2)
 
@@ -109,6 +111,16 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 - `apps/web/src/feature/combat/components/CombatView.tsx`: Import-Alert zeigt nun zusätzlich Store-Fehler (z. B. welches Monster warum fehlgeschlagen ist) neben den Erfolgszahlen an.
 - Verifikation: `vitest run` im betroffenen Bereich 29/29 grün; `tsc --noEmit` grün; gesamtes Web-Test-Suite außer den vorbestehenden `CharacterCreator`-Fehlern grün.
 
+### Initiative-Stift: vollständige Kreatur-Bearbeitung (2026-12-22)
+
+- `apps/web/src/feature/combat/components/CombatantCard.tsx`: Stift-Button öffnet jetzt `CombatantEditDialog` statt des Inline-Renamens; Klick auf den Namen bleibt schnelles Umbenennen. Tooltip/aria-label auf "Kreatur bearbeiten".
+- `apps/web/src/feature/combat/components/CombatantEditDialog.tsx` (neu): Für Spieler öffnet es `CharacterEditDialog` (Charakterbogen) und synct den Patch per `characterSheetToCombatantPatch` zurück in den Kämpfer (Runtimestatus bleibt erhalten). Für Monster/NPCs öffnet es `AddCombatantForm` im Bearbeitungsmodus mit dem gespeicherten Monster; beim Speichern wird das Monster via `updateMonster` aktualisiert und der Kämpfer per `combatantPatchFromSource` aktualisiert. Gibt es keinen gespeicherten Bogen (ad-hoc-Kreatur), wird der Kämpfer selbst bearbeitet und als neues Monster gespeichert.
+- `apps/web/src/feature/combat/utils/creatureToCombatant.ts`: `RUNTIME_COMBATANT_FIELDS` exportiert; neuer Helper `combatantPatchFromSource` erzeugt einen Patch ohne Runtimestatus (TP, Bedingungen, Initiative etc.). `withMaxHpClamp` in `CombatantEditDialog` clampt TP, wenn die neue Max-TP niedriger ist.
+- `apps/web/src/feature/combat/components/AddCombatantForm.tsx`: Typ wird beim Bearbeiten erhalten (`monster.type` statt immer "npc"); Speichern wird awaited, Fehler werden angezeigt, Titel "Kreatur bearbeiten"/"Speichere…", Buttons während des Speicherns deaktiviert.
+- `apps/server/src/module/api/apiRouter.ts`: `PUT /monsters/:name` löscht bei Umbenennung die alte Datei, damit kein Duplikat entsteht.
+- Tests: `CombatantEditDialog.test.tsx` (4 Tests: Spieler-Sync ohne Runtime-Felder, Max-HP-Clamp, Monster-Update+Sync, unsaved Kreatur als neues Monster); `CombatantCard.test.tsx` erweitert (Stift öffnet vollständigen Dialog, Rename weiterhin über Namen); `apiRouter.test.ts` neuer Rename-Test.
+- Verifikation: `pnpm --filter @repo/web exec vitest run src/feature/combat` → 17 Dateien / 92 Tests grün (8 todo); `pnpm --filter @repo/web build` grün; Server-Tests `apps/server/src` → 34 Tests grün; vollständige Web-Suite: 195 Tests grün, 2 vorbestehende `CharacterCreator`-Fehler unverändert. ESLint konnte nicht ausgeführt werden, da `@eslint/js` für die Root-Config nicht installiert ist (umgebungsbedingt, vorhanden vor der Änderung).
+
 ## Build Stability (neu)
 
 - `package.json`: `prebuild: pnpm clean` entfernt alle `dist/`-Artefakte vor jedem Build. Das behebt `TS5055: Cannot write file ... because it would overwrite input file`, das durch stale `dist/` nach einem Pull mit geänderten Quellen auftritt (`dist` ist gitignored und bleibt lokal liegen).
@@ -125,3 +137,5 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 | Encounter-Ordner standardmäßig eingeklappt | Weniger visuelle Unordnung, mehr Fokus auf aktive Inhalte | FolderGroups.tsx:defaultCollapsed |
 | Charakter-Bild-Upload wie bei Monstern | Konsistente UX zwischen Charakteren und Monstern | BasicInfoTab.tsx, creature-api.ts, apiRouter.ts |
 | Kompaktere Initiativeliste-Einträge | Mehr Kreaturen gleichzeitig sichtbar | CombatantCard.tsx, PlayerCombatantCard.tsx |
+| Stift-Button = vollständige Bearbeitung, Namen-Klick = Umbenennen | Schnelles Umbenennen bleibt, vollständige Editierung ist über den Stift erreichbar | CombatantCard.tsx, CombatantEditDialog.tsx |
+| Server-Rename bei `PUT /monsters/:name` | Verhindert Duplikat-Dateien beim Umbenennen eines Monsters | apiRouter.ts |

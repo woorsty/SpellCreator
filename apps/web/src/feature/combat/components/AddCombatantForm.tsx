@@ -15,11 +15,11 @@ import { MonsterApi } from "../../../api/monster-api";
 import { useCombatStore } from "../combatStore";
 
 type AddCombatantFormProps = {
-  onAdd: (combatant: Omit<Combatant, "turnOrder">) => void;
+  onAdd: (combatant: Omit<Combatant, "turnOrder">) => void | Promise<void>;
   open: boolean;
   onClose: () => void;
   monster?: Combatant;
-  onSave?: (monster: Omit<Combatant, "turnOrder">) => void;
+  onSave?: (monster: Omit<Combatant, "turnOrder">) => void | Promise<void>;
 };
 
 const initialValues: Record<string, unknown> = {
@@ -501,6 +501,8 @@ export function AddCombatantForm({
   onSave,
 }: AddCombatantFormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, unknown>>({
     ...initialValues,
   });
@@ -582,11 +584,15 @@ export function AddCombatantForm({
       setImagePreview(monster.imageUrl ?? null);
       setSelectedImage(null);
       setErrors({});
+      setError(null);
+      setSaving(false);
     } else {
       setForm({ ...initialValues });
       setImagePreview(null);
       setSelectedImage(null);
       setErrors({});
+      setError(null);
+      setSaving(false);
     }
   }, [open, monster]);
 
@@ -637,7 +643,7 @@ export function AddCombatantForm({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const v = form;
     const next: Record<string, string> = {};
@@ -652,10 +658,13 @@ export function AddCombatantForm({
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
+    setSaving(true);
+    setError(null);
+
     const payload: Omit<Combatant, "turnOrder"> = {
       id: monster ? monster.id : (crypto?.randomUUID?.() ?? `c-${Date.now()}`),
       name,
-      type: "npc",
+      type: monster?.type ?? "npc",
       initiative: toNumber(v.initiative),
       initiativeBonus: toNumber(v.initiativeBonus),
       initiativeModifier: toNumber(v.initiativeModifier),
@@ -698,11 +707,17 @@ export function AddCombatantForm({
       legendaryActions: v.legendaryActions as ActionEntry[],
       mythicActions: v.mythicActions as ActionEntry[],
     };
-    onAdd(payload);
-    if (monster && onSave) {
-      onSave(payload);
+    try {
+      await onAdd(payload);
+      if (monster && onSave) {
+        await onSave(payload);
+      }
+      onClose();
+    } catch (err) {
+      setError((err as Error).message || "Speichern fehlgeschlagen");
+    } finally {
+      setSaving(false);
     }
-    onClose();
   };
 
   if (!open) return null;
@@ -712,7 +727,7 @@ export function AddCombatantForm({
       <form onSubmit={handleSubmit} className="p-4 space-y-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-serif font-bold text-text">
-            Kreatur hinzufügen
+            {monster ? "Kreatur bearbeiten" : "Kreatur hinzufügen"}
           </h3>
           <button type="button"
             onClick={onClose}
@@ -1076,12 +1091,18 @@ export function AddCombatantForm({
           />
         </FieldCard>
 
+        {error && <p className="text-sm text-danger">{error}</p>}
+
         <div className="flex justify-end gap-2 pt-2 border-t border-border">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
             Abbrechen
           </Button>
-          <Button type="submit" variant="primary">
-            {monster ? "Monster speichern" : "Kreatur hinzufügen"}
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving
+              ? "Speichere…"
+              : monster
+                ? "Monster speichern"
+                : "Kreatur hinzufügen"}
           </Button>
         </div>
       </form>

@@ -71,7 +71,7 @@ export function characterSheetToCombatant(
  * Charakters NICHT überschrieben werden dürfen (sonst gingen aktuelle TP,
  * Initiative, Bedingungen usw. verloren).
  */
-const RUNTIME_COMBATANT_FIELDS = [
+export const RUNTIME_COMBATANT_FIELDS = [
   "id",
   "turnOrder",
   "hp",
@@ -88,6 +88,21 @@ const RUNTIME_COMBATANT_FIELDS = [
   "owner",
   "notes",
 ] as const;
+
+/**
+ * Leitet aus einem Kreaturen-Bogen (Monster/Charakter) nur die statischen,
+ * aus dem Bogen stammenden Felder ab, ohne den Kampf-Runtimestatus zu
+ * überschreiben (TP, Bedingungen, Initiative etc.).
+ */
+export function combatantPatchFromSource(
+  source: Omit<Combatant, "turnOrder">,
+): Partial<Omit<Combatant, "id">> {
+  const patch: Record<string, unknown> = { ...source };
+  for (const key of RUNTIME_COMBATANT_FIELDS) {
+    delete patch[key];
+  }
+  return patch as Partial<Omit<Combatant, "id">>;
+}
 
 /**
  * Leitet aus einem Charakterbogen nur die statischen, aus dem Bogen stammenden
