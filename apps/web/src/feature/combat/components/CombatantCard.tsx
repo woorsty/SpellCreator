@@ -69,7 +69,7 @@ export function CombatantCard({
 
   return (
     <div
-      className={`rounded-xl border p-4 flex items-center gap-4 transition-all duration-300 ${
+      className={`rounded-xl border p-2.5 flex items-center gap-2.5 transition-all duration-300 ${
         isActive
           ? "bg-surface-2 border-primary ring-1 ring-primary shadow-[0_0_20px_rgba(139,92,246,0.25)] animate-glow"
           : "bg-surface border-border hover:border-border-focus/50 hover:shadow-dnd"
@@ -79,7 +79,7 @@ export function CombatantCard({
     >
       {/* Initiative Number Badge */}
       <div
-        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-bold text-xl border ${
+        className={`w-9 h-9 rounded-full flex items-center justify-center font-serif font-bold text-lg border ${
           isActive
             ? "bg-primary text-white border-primary"
             : "bg-surface-2 text-text-muted border-border"
@@ -94,12 +94,12 @@ export function CombatantCard({
         <img
           src={combatant.portraitUrl || combatant.imageUrl}
           alt={combatant.name}
-          className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border"
+          className="w-9 h-9 rounded-lg object-cover shrink-0 border border-border"
         />
       )}
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2 mb-1">
+        <div className="flex items-center justify-between gap-2 mb-0.5">
           {editingName ? (
             <input
               autoFocus
@@ -121,7 +121,7 @@ export function CombatantCard({
                   setEditingName(false);
                 }
               }}
-              className="text-base font-serif font-semibold bg-surface-2 border border-border rounded px-1 w-full"
+              className="text-sm font-serif font-semibold bg-surface-2 border border-border rounded px-1 w-full"
             />
           ) : (
             <h3
@@ -130,7 +130,7 @@ export function CombatantCard({
                 setNameDraft(combatant.name);
                 setEditingName(true);
               }}
-              className={`text-base font-serif font-semibold truncate ${
+              className={`text-sm font-serif font-semibold truncate ${
                 isActive ? "text-primary" : "text-text"
               } ${"cursor-pointer hover:underline"}`}
             >
@@ -154,7 +154,7 @@ export function CombatantCard({
           </Badge>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-text-muted mb-2">
+        <div className="flex items-center gap-3 text-xs text-text-muted mb-1">
           <span className="flex items-center gap-1">
             <span className="text-[10px]">🛡️</span> AC {combatant.armorClass}
           </span>
@@ -171,7 +171,7 @@ export function CombatantCard({
           maxHp={combatant.maxHp}
           tempHp={combatant.tempHp}
         />
-        <div className="flex items-baseline gap-1 mt-1">
+        <div className="flex items-baseline gap-1 mt-0.5">
           <span className="text-sm font-mono text-text">{combatant.hp}</span>
           <span className="text-xs text-text-muted">/ {combatant.maxHp}</span>
           {combatant.tempHp > 0 && (
@@ -183,7 +183,7 @@ export function CombatantCard({
         </div>
 
         {/* Zustände */}
-        <div className="flex flex-wrap gap-1.5 mt-2.5">
+        <div className="flex flex-wrap gap-1 mt-1.5">
           {(combatant.conditions ?? []).map((c) => (
             <ConditionBadge
               key={c.id}
@@ -195,12 +195,12 @@ export function CombatantCard({
         </div>
       </div>
 
-      <div className="flex items-end gap-1.5">
+      <div className="flex items-end gap-1">
         <div className="flex flex-col items-end gap-0.5">
           <div className="flex gap-0.5">
             <button
               onClick={() => handleDamage(1)}
-              className="p-1.5 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
+              className="p-1 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
               title="-1 HP"
               aria-label="1 Schaden"
             >
@@ -208,7 +208,7 @@ export function CombatantCard({
             </button>
             <button
               onClick={() => handleDamage(5)}
-              className="p-1.5 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
+              className="p-1 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
               title="-5 HP"
               aria-label="5 Schaden"
             >
@@ -218,7 +218,7 @@ export function CombatantCard({
           <div className="flex gap-0.5">
             <button
               onClick={() => handleHeal(1)}
-              className="p-1.5 rounded hover:bg-green-500/20 text-green-400 hover:text-green-300 transition-colors"
+              className="p-1 rounded hover:bg-green-500/20 text-green-400 hover:text-green-300 transition-colors"
               title="+1 HP"
               aria-label="1 Heilung"
             >
@@ -226,7 +226,7 @@ export function CombatantCard({
             </button>
             <button
               onClick={() => handleHeal(5)}
-              className="p-1.5 rounded hover:bg-green-500/20 text-green-400 hover:text-green-300 transition-colors"
+              className="p-1 rounded hover:bg-green-500/20 text-green-400 hover:text-green-300 transition-colors"
               title="+5 HP"
               aria-label="5 Heilung"
             >
@@ -235,10 +235,10 @@ export function CombatantCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1">
           <button
             onClick={() => setShowConditionDialog(true)}
-            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            className="p-1 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
             title="Zustand hinzufügen"
             aria-label="Zustand hinzufügen"
           >
@@ -249,7 +249,7 @@ export function CombatantCard({
               setNameDraft(combatant.name);
               setEditingName(true);
             }}
-            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            className="p-1 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
             title="Umbenennen"
             aria-label="Kreatur umbenennen"
           >
@@ -257,7 +257,7 @@ export function CombatantCard({
           </button>
           <button
             onClick={toggleHidden}
-            className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
+            className="p-1 rounded text-text-muted hover:text-primary hover:bg-primary/10 transition-colors"
             title={
               combatant.hidden
                 ? "Für Spieler sichtbar machen"
@@ -271,7 +271,7 @@ export function CombatantCard({
           </button>
           <button
             onClick={() => removeCombatant(combatant.id)}
-            className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            className="p-1 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
             title="Entfernen"
             aria-label="Kreatur entfernen"
           >

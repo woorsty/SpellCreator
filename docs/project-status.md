@@ -4,9 +4,9 @@
 
 **Status:** In Progress
 
-**Current Phase:** Feature Implementation - Export all data including monsters
+**Current Phase:** Feature Implementation - Kampf-Manager Verbesserungen
 
-**Last Updated:** 2026-12-20
+**Last Updated:** 2026-12-22
 
 ## Project Overview
 
@@ -14,6 +14,19 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Completed Work
 
+- Kampf-Manager Verbesserungen (2026-12-22):
+  - `FolderGroups.tsx`: `defaultCollapsed` Prop hinzugefügt; Encounter-Ordner in `CombatView.tsx` standardmäßig eingeklappt
+  - `packages/domain/src/model/character-sheet.ts`: `imageUrl?: string` Feld zu `CharacterSheet` ergänzt
+  - `packages/domain/src/model/combat.ts`: `imageUrl`/`portraitUrl` bereits vorhanden
+  - `apps/server/src/module/api/apiRouter.ts`: `POST /characters/:name/image` und `DELETE /characters/:name/image` Endpunkte hinzugefügt; `CHARACTER_IMAGES_PATH` und `uploadCharacterImage` Multer-Storage konfiguriert; `deleteCharacterImage` Hilfsfunktion
+  - `apps/server/src/server.ts`: Statische Datei-Bereitstellung für `/character-images` hinzugefügt
+  - `apps/web/src/api/creature-api.ts`: `uploadCharacterImage` und `deleteCharacterImage` Funktionen ergänzt
+  - `apps/web/src/component/character/creator/step/BasicInfoTab.tsx`: Bild-Upload UI (File-Input, Preview, Hochladen, Entfernen) im Charakter-Ersteller hinzugefügt; i18n-Key `characterCreator.steps.basic_info.portrait` in `packages/i18n/src/locales/de.ts` ergänzt
+  - `apps/web/src/feature/combat/utils/creatureToCombatant.ts`: `imageUrl` aus `CharacterSheet` in `Combatant` mapping übernommen
+  - `apps/web/src/feature/combat/components/AddCreaturesFromList.tsx`: `characterSheetToCombatant(c, true)` statt `characterSheetToCombatant(c)` – Charaktere werden nun korrekt als `type: "player"` zum Kampf hinzugefügt, sodass das Bild-Upload und der Charakter-Sync (`handleCharacterSaved`) funktionieren
+  - `apps/web/src/feature/combat/components/CombatantCard.tsx`: Kompaktere Einträge (p-2.5 statt p-4, w-9/h-9 statt w-10/h-10, kleinere Schriften, reduzierte Abstände)
+  - `apps/web/src/feature/combat/player/PlayerCombatantCard.tsx`: Kompaktere Einträge (gleiche Anpassungen wie CombatantCard)
+  - `packages/domain/dist/model/character-sheet.d.ts`: Manuell aktualisiert (Build-Problem mit dist/Input-Überschneidung)
 - Kampf-Manager Verbesserungen (2026-12-20):
   - `packages/domain/src/model/combat.ts`: `Combatant.passivePerception` und `ActionEntry.damageType` (optional) ergänzt; `movementRate`-Kommentar auf Meter korrigiert
   - `creatureToCombatant.ts`: mappt `passivePerception`, `species.speed` → `movementRate` und `attack.damageType` → Action
@@ -62,18 +75,11 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Kampf-Manager Detailansicht verbessert (Passive Wahrnehmung, Bewegungsrate, i18n-Sprachen, Schadenstyp bei Aktionen, INI-Sign, Zurück-Button) - abgeschlossen
-- Export aller Daten inklusive Monster abgeschlossen
-- Aktions-Events im Kampf (Klick, Zuweisung, Bedingung, Ausführung) abgeschlossen
-- Encounter-Serialisierung für Improved Initiative kompatibel gemacht:
-  - `improvedInitiativeImport.ts`: `"ImprovedInitiative.SavedEncounters"` wird nun als JSON-Array der tatsächlichen Encounter-IDs gesetzt (war zuvor immer statisches `"[]"`)
-  - Spieler-Charaktere in Encounters erhalten `PersistentCharacterId` im SavedEncounter-Format
+- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste) - abgeschlossen
 
 ## Next Steps
 
-- Unabhängiges Code-Review der Aktions-Event-Änderungen (CombatView, Dialog, List/Page, Storage) vor Merge
-- Unabhängiges Code-Review der Kampf-Manager-Änderungen (Detailansicht, i18n, INI-Sign, Zurück-Button) vor Merge
-- Unabhängiges Code-Review der Export-Änderungen vor Merge
+- Unabhängiges Code-Review der Kampf-Manager-Änderungen (Encounter-Ordner, Charakter-Bilder, kompakte Karten) vor Merge
 - Dokumentation aktualisieren (i18n-Key `characterShow.export_all_data` fehlt noch in Übersetzungsdateien)
 - Optional: `CharacterCreator.test.tsx` vorbestehende Fehler beheben (2 Tests erwarten 1 POST, erhalten 2)
 
@@ -94,3 +100,6 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 | Export-Dateiname `improved-initiative.json` | User gefordert: Format von `./improved-initiative.json` | export.ts:52 |
 | "Alle Daten exportieren" Button in Charakter-Menü | Exportiert alle Daten (Charaktere, Monster, Begegnungen) statt nur Charaktere | CharacterSheetList.tsx:188-197 |
 | "Alle Daten exportieren" Button in Combat-Menü | Export ebenfalls im Combat-Menü verfügbar | CombatView.tsx |
+| Encounter-Ordner standardmäßig eingeklappt | Weniger visuelle Unordnung, mehr Fokus auf aktive Inhalte | FolderGroups.tsx:defaultCollapsed |
+| Charakter-Bild-Upload wie bei Monstern | Konsistente UX zwischen Charakteren und Monstern | BasicInfoTab.tsx, creature-api.ts, apiRouter.ts |
+| Kompaktere Initiativeliste-Einträge | Mehr Kreaturen gleichzeitig sichtbar | CombatantCard.tsx, PlayerCombatantCard.tsx |

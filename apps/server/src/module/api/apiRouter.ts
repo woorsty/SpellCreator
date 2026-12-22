@@ -96,6 +96,55 @@ router.get("/backgrounds", (req, res) => {
 
 export const CHARACTERS_PATH = path.resolve(process.cwd(), "data/characters");
 
+export const CHARACTER_IMAGES_PATH = path.resolve(
+  process.cwd(),
+  "data/characters/images",
+);
+
+// Ensure the character images directory exists
+try {
+  fs.mkdirSync(CHARACTER_IMAGES_PATH, { recursive: true });
+} catch {
+  // directory may already exist
+}
+
+const characterImageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, CHARACTER_IMAGES_PATH);
+  },
+  filename: (_req, file, cb) => {
+    const nameParam = _req.params.name;
+    const safeName = (Array.isArray(nameParam) ? nameParam[0] : nameParam ?? "character").replace(/[^a-zA-Z0-9_-]/g, "-");
+    const ext = file.originalname.split(".").pop()?.toLowerCase() ?? "png";
+    const unique = crypto.randomUUID?.() ?? Date.now().toString();
+    cb(null, `${safeName}-${unique}.${ext}`);
+  },
+});
+
+export const uploadCharacterImage = multer({
+  storage: characterImageStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Nur Bilddateien sind erlaubt (JPEG, PNG, GIF, WebP)"));
+    }
+  },
+}).single("image");
+
+function deleteCharacterImage(imageUrl: string | undefined): void {
+  if (!imageUrl) return;
+  const filename = extractImageFilename(imageUrl);
+  if (!filename) return;
+  try {
+    fs.unlinkSync(path.join(CHARACTER_IMAGES_PATH, filename));
+  } catch {
+    // ignore missing file
+  }
+}
+
 router.get("/characters", (req, res) => {
   const characterFiles = fs
     .readdirSync(CHARACTERS_PATH)
@@ -383,6 +432,64 @@ router.post("/characters/:name", (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Fehler beim Speichern des Charakters" });
+  }
+});
+
+// Bild für einen Charakter hochladen
+router.post("/characters/:name/image", uploadCharacterImage, (req, res) => {
+  try {
+    const nameParam = req.params.name;
+    const name = Array.isArray(nameParam) ? nameParam[0] : nameParam;
+    if (!req.file) {
+      res.status(400).json({ error: "Keine Bilddatei hochgeladen" });
+      return;
+    }
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    const url = `${baseUrl}/character-images/${req.file.filename}`;
+    const filePath = path.join(CHARACTERS_PATH, `${name}.json`);
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({ error: "Charakter nicht gefunden" });
+      return;
+    }
+    try {
+      const fileContent = fs.readFileSync(filePath, "utf-8");
+      const character = JSON.parse(fileContent);
+      if (character.imageUrl && character.imageUrl !== url) {
+        deleteCharacterImage(character.imageUrl);
+      }
+      character.imageUrl = url;
+      fs.writeFileSync(filePath, JSON.stringify(character, null, 2));
+    } catch {
+      // ignore write errors, URL is still returned
+    }
+    res.json({ ok: true, url });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Fehler beim Hochladen des Bildes" });
+  }
+});
+
+// Bild eines Charakters löschen
+router.delete("/characters/:name/image", (req, res) => {
+  try {
+    const nameParam = req.params.name;
+    const name = Array.isArray(nameParam) ? nameParam[0] : nameParam;
+    const filePath = path.join(CHARACTERS_PATH, `${name}.json`);
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({ error: "Charakter nicht gefunden" });
+      return;
+    }
+    try {
+      const fileContent = fs.readFileSync(filePath, "utf-8");
+      const character = JSON.parse(fileContent);
+      deleteCharacterImage(character.imageUrl);
+    } catch {
+      // ignore read errors
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Fehler beim Löschen des Bildes" });
   }
 });
 

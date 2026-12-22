@@ -19,14 +19,14 @@ export function PlayerCombatantCard({
 
   return (
     <div
-      className={`rounded-xl border p-4 flex items-center gap-4 transition-all duration-300 ${
+      className={`rounded-xl border p-2.5 flex items-center gap-2.5 transition-all duration-300 ${
         isActive
           ? "bg-surface-2 border-primary ring-1 ring-primary shadow-[0_0_20px_rgba(139,92,246,0.25)] animate-glow"
           : "bg-surface border-border"
       } ${isDead ? "border-danger/50" : ""}`}
     >
       <div
-        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-bold text-xl border ${
+        className={`w-9 h-9 rounded-full flex items-center justify-center font-serif font-bold text-lg border ${
           isActive
             ? "bg-primary text-white border-primary"
             : "bg-surface-2 text-text-muted border-border"
@@ -39,14 +39,14 @@ export function PlayerCombatantCard({
         <img
           src={combatant.portraitUrl || combatant.imageUrl}
           alt={combatant.name}
-          className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border"
+          className="w-9 h-9 rounded-lg object-cover shrink-0 border border-border"
         />
       )}
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2 mb-1">
+        <div className="flex items-center justify-between gap-2 mb-0.5">
           <h3
-            className={`text-base font-serif font-semibold truncate ${
+            className={`text-sm font-serif font-semibold truncate ${
               isActive ? "text-primary" : "text-text"
             }`}
           >
@@ -69,7 +69,7 @@ export function PlayerCombatantCard({
           </Badge>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-text-muted mb-2">
+        <div className="flex items-center gap-3 text-xs text-text-muted mb-1">
           {combatant.initiativeRoll !== undefined && (
             <span className="flex items-center gap-1">
               <span className="text-[10px]">🎯</span> W20 {combatant.initiativeRoll}
@@ -82,7 +82,7 @@ export function PlayerCombatantCard({
           maxHp={combatant.maxHp}
           tempHp={combatant.tempHp}
         />
-        <div className="flex items-baseline gap-2 mt-1">
+        <div className="flex items-baseline gap-2 mt-0.5">
           <span className={`text-sm font-medium ${status.color}`}>
             {status.label}
           </span>
@@ -95,7 +95,7 @@ export function PlayerCombatantCard({
         </div>
 
         {(combatant.conditions ?? []).filter((c) => !c.hidden).length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-2.5">
+          <div className="flex flex-wrap gap-1 mt-1.5">
             {combatant.conditions
               .filter((c) => !c.hidden)
               .map((c) => (

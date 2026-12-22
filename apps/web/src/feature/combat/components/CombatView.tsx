@@ -703,6 +703,7 @@ const [savePlayers, setSavePlayers] = useState(false);
                   items={encounters}
                   getFolder={(e) => e.folder}
                   getId={(e) => e.id}
+                  defaultCollapsed
                   renderItem={(e) => (
                     <div
                       className="flex items-center gap-1 bg-surface-2 rounded"

@@ -9,6 +9,8 @@ export type FolderGroupsProps<T> = {
   renderItem: (item: T) => React.ReactNode;
   emptyLabel?: React.ReactNode;
   pinToBottom?: string;
+  /** Wenn true, sind alle Ordner standardmäßig eingeklappt. */
+  defaultCollapsed?: boolean;
 };
 
 /**
@@ -22,8 +24,20 @@ export function FolderGroups<T>({
   renderItem,
   emptyLabel,
   pinToBottom,
+  defaultCollapsed = false,
 }: FolderGroupsProps<T>) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const folderKeys = React.useMemo(() => {
+    const keys = new Set<string>();
+    for (const item of items) {
+      const key = getFolder(item) || ROOT_KEY;
+      keys.add(key);
+    }
+    return keys;
+  }, [items, getFolder]);
+
+  const [collapsed, setCollapsed] = useState<Set<string>>(
+    defaultCollapsed ? new Set(folderKeys) : new Set(),
+  );
 
   const groups = useMemo(() => {
     const map = new Map<string, T[]>();

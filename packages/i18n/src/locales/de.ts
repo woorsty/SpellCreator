@@ -685,6 +685,7 @@ export const de = {
         size: "Größe",
         name: "Name",
         folder: "Ordner",
+        portrait: "Porträtbild",
         species: "Spezies",
         level: "Stufe",
         character_class: "Klasse",
