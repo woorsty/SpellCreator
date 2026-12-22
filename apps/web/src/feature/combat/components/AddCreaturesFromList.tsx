@@ -54,7 +54,7 @@ export function AddCreaturesFromList({
   const handleAdd = useCallback(() => {
     if (selectedCreatures.length === 0) return;
     const combatants = selectedCreatures.map((c) =>
-      characterSheetToCombatant(c),
+      characterSheetToCombatant(c, true),
     );
     onAdd(combatants);
   }, [onAdd, selectedCreatures]);

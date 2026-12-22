@@ -25,6 +25,10 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
   const [loading, setLoading] = useState(true);
   const [backgrounds, setBackgrounds] = useState<Background[]>([]);
   const [folderOptions, setFolderOptions] = useState<string[]>([]);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
   const folderListId = useId().replace(/:/g, "");
 
   function updateClass(classId: CharacterClassId) {
@@ -89,6 +93,45 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
       cancelled = true;
     };
   }, []);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setSelectedImage(file);
+    setImageError(null);
+    if (file) {
+      setImagePreview(URL.createObjectURL(file));
+    } else {
+      setImagePreview(null);
+    }
+  };
+
+  const handleUploadImage = async () => {
+    if (!selectedImage) return;
+    const name = character.name.trim();
+    if (!name) {
+      setImageError("Bitte zuerst einen Namen eingeben");
+      return;
+    }
+    setUploading(true);
+    setImageError(null);
+    try {
+      const { url } = await CreatureApi.uploadCharacterImage(name, selectedImage);
+      updateField("imageUrl", url);
+      setImagePreview(url);
+      setSelectedImage(null);
+    } catch (err) {
+      setImageError((err as Error).message || "Bild konnte nicht hochgeladen werden");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    updateField("imageUrl", undefined);
+    setImagePreview(null);
+    setSelectedImage(null);
+    setImageError(null);
+  };
 
   const translator = new Translator("characterCreator.steps.basic_info");
   const selectedClass = classes.find(
@@ -228,6 +271,63 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
             ))}
         </Card>
       )}
+      <Card>
+        <Label>{translator.translate(".portrait")}</Label>
+        <div className="space-y-3">
+          <div className="flex items-center gap-4">
+            <div className="w-32 h-32 shrink-0 rounded-lg border border-border bg-surface overflow-hidden flex items-center justify-center">
+              {imagePreview ? (
+                <img
+                  src={imagePreview}
+                  alt={character.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="text-text-muted text-sm">Kein Bild</div>
+              )}
+            </div>
+            <div className="flex-1 space-y-2">
+              <div className="space-y-1">
+                <label className="block text-sm font-medium text-text">
+                  Bilddatei
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="block w-full text-sm text-text-muted
+                  file:mr-4 file:py-2 file:px-4 file:rounded file:border-0
+                  file:text-sm file:font-semibold file:bg-primary file:text-primary
+                  hover:file:bg-primary/90"
+                />
+              </div>
+              {selectedImage && !uploading ? (
+                <Button
+                  size="sm"
+                  onClick={handleUploadImage}
+                  disabled={!character.name.trim()}
+                >
+                  Bild hochladen
+                </Button>
+              ) : uploading ? (
+                <Button size="sm" disabled>
+                  Wird hochgeladen…
+                </Button>
+              ) : null}
+              {imagePreview && !selectedImage ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={handleRemoveImage}
+                >
+                  Bild entfernen
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {imageError && <p className="text-sm text-danger">{imageError}</p>}
+        </div>
+      </Card>
     </>
   );
 }

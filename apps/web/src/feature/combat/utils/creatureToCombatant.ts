@@ -37,6 +37,7 @@ export function characterSheetToCombatant(
     isConcentrating: false,
     source: "custom",
     description: sheet.story || sheet.appearance || undefined,
+    imageUrl: sheet.imageUrl,
     strength: sheet.attributes.strength.value,
     dexterity: sheet.attributes.dexterity.value,
     constitution: sheet.attributes.constitution.value,

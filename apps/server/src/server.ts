@@ -110,6 +110,11 @@ app.use(
   express.static(path.join(process.cwd(), "data/monsters/images")),
 );
 
+app.use(
+  "/character-images",
+  express.static(path.join(process.cwd(), "data/characters/images")),
+);
+
 app.use("/map", mapRoutes);
 
 app.listen(port, "::", () => {

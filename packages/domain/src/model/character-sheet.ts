@@ -91,4 +91,7 @@ export type CharacterSheet = {
   notes: string;
 
   folder?: string;
+
+  /** URL zum Charakter-Porträtbild */
+  imageUrl?: string;
 };
