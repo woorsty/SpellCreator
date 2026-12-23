@@ -19,6 +19,7 @@ import { LabeledInput } from "../../../ui/LabeledInput";
 import { StepProps } from "../../../../feature/character/characterCreator.types";
 import { API_BASE } from "../../../../api/base";
 import { CreatureApi } from "../../../../api/creature-api";
+import { ImageCropDialog } from "../../../../feature/combat/components/ImageCropDialog";
 
 export function BasicInfoTab({ character, updateField }: StepProps) {
   const [classes, setClasses] = useState<CharacterClass[]>([]);
@@ -29,6 +30,7 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const folderListId = useId().replace(/:/g, "");
 
   function updateClass(classId: CharacterClassId) {
@@ -96,15 +98,21 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
-    setSelectedImage(file);
     setImageError(null);
     if (file) {
       const blobUrl = URL.createObjectURL(file);
-      setImagePreview(blobUrl);
-      void handleUploadImage(file, blobUrl);
-    } else {
-      setImagePreview(null);
+      setCropSrc(blobUrl);
     }
+    e.target.value = "";
+  };
+
+  const handleCropConfirm = async (blob: Blob) => {
+    const file = new File([blob], "cropped.png", { type: "image/png" });
+    setCropSrc(null);
+    setSelectedImage(file);
+    const blobUrl = URL.createObjectURL(file);
+    setImagePreview(blobUrl);
+    void handleUploadImage(file, blobUrl);
   };
 
   const handleUploadImage = async (file?: File, blobUrl?: string) => {
@@ -335,6 +343,14 @@ export function BasicInfoTab({ character, updateField }: StepProps) {
           {imageError && <p className="text-sm text-danger">{imageError}</p>}
         </div>
       </Card>
+
+      {cropSrc && (
+        <ImageCropDialog
+          src={cropSrc}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setCropSrc(null)}
+        />
+      )}
     </>
   );
 }
