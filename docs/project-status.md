@@ -83,8 +83,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Current Work
 
-- Kampf-Manager Verbesserungen (Encounter-Ordner eingeklappt, Charakter-Bilder, kompaktere Initiativeliste, Bild-Upload UX, Spieleransicht Auto-Scroll) - abgeschlossen
-- Initiative-Stift = vollständige Kreatur-Bearbeitung (2026-12-22): Stift-Button in der Initiativeliste öffnet jetzt den vollständigen Editor statt nur Umbenennen; Klick auf den Namen bleibt schnelles Umbenennen
+- Bild-Upload für Spielercharaktere + Cropping-Menü Drag&Drop-Fix (2026-12-23): abgeschlossen
 
 ## Next Steps
 
@@ -97,7 +96,7 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 - CharacterCreator.test.tsx: 2 vorbestehende Test-Fehler (unabhängig von diesen Änderungen; auch allein reproduzierbar)
 - Type-Check Server: 2 vorbestehende Fehler in `AutomationEngine.ts` und `combatService.ts` (unabhängig von diesen Änderungen)
-- Web-Type-Check und Web-Build sind grün; Web-Tests ohne `CharacterCreator.test.tsx` grün (143 Tests)
+- Web-Type-Check und Web-Build sind grün; Web-Tests ohne `CharacterCreator.test.tsx` grün (208 Tests inkl. 10 neue für ImageCropDialog und PlayerCombatantCard)
 - ConditionBadge tests failing (pre-existing, unrelated): text format changed from "3r" to "3⌛"
 - `@testing-library/jest-dom` type definitions missing (pre-existing)
 - `pnpm -r exec tsc -b` fails with 2 pre-existing server errors in untouched server code
@@ -105,11 +104,12 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 
 ## Completed Work (this session)
 
-- `apps/web/src/feature/combat/utils/improvedInitiativeImport.ts`: Importierte Kreaturen aus improved-initiative.json landen nie im Ordner "Standard" (der ist nur für vorprogrammierte Kreaturen vorbehalten); `resolveFolder` mapped `undefined`/`"Standard"` auf `"Eigene"` für Monster, Encounter und Spielercharaktere. Importierte Monster erhalten `source: "custom"` und werden damit unter `data/monsters/custom` gespeichert, statt vorprogrammierte SRD-Monster in `data/monsters/default` mit gleichem Namen zu überschreiben (war: "nicht alle Monster übernommen" + Zerstörung von SRD-Inhalten).
-- `apps/web/src/feature/combat/utils/improvedInitiativeImport.test.ts`: neue Tests für `parseImprovedInitiative` (source/custom, Ordner niemals "Standard" für Monster, Encounter, Spieler).
-- `apps/web/src/feature/combat/combatStore.ts` `importBundle`: Monster werden jetzt einzeln verarbeitet – ein fehlgeschlagenes Monster bricht den gesamten Import nicht mehr ab (Fehler werden gesammelt). Spielercharaktere und Encounters werden ausschließlich lokal (Store/localStorage via zustand persist) gespeichert, niemals auf dem Server (`saveCharacter`/`CombatApi.saveEncounter` entfernt). Einzelne Entity-Fehler landen im Store-`error`, nicht als Abbruch.
-- `apps/web/src/feature/combat/components/CombatView.tsx`: Import-Alert zeigt nun zusätzlich Store-Fehler (z. B. welches Monster warum fehlgeschlagen ist) neben den Erfolgszahlen an.
-- Verifikation: `vitest run` im betroffenen Bereich 29/29 grün; `tsc --noEmit` grün; gesamtes Web-Test-Suite außer den vorbestehenden `CharacterCreator`-Fehlern grün.
+- `apps/web/src/feature/combat/components/ImageCropDialog.tsx`: Slider-Drag fixiert – Slider `onMouseDown` mit `stopPropagation` (ohne `preventDefault`, das den Slider-Drag blockiert hätte) + Modal-Container `onDragStart` mit `preventDefault` gegen nativen Browser-Drag. Zoom-Slider auf `onInput` (kontinuierliche Änderungen). Window-Listener für Canvas-Drag dauerhaft angebunden, gesteuert durch `isDragging`-Ref. Touch-Unterstützung (`touchstart`/`touchmove`/`touchend`) mit `preventDefault`.
+- `apps/web/src/feature/combat/components/ImageCropDialog.test.tsx` (neu): 7 Tests (Rendering, Zoom-Änderung via `fireEvent.input`, Slider-Drag ohne Canvas-Verschiebung, Canvas-Neuberechnung bei Zoom via `drawImage`-Spy, Abbrechen, Übernehmen mit Blob, Canvas-Drag-Events).
+- `apps/web/src/feature/combat/player/PlayerCombatantCard.test.tsx` (neu): 5 Tests (Name/Type-Badge, Initiative, Upload-Platzhalter, Klick öffnet Dateiauswahl, Upload-Flow mit API- und Store-Sync).
+- `apps/web/src/setupTests.ts`: `HTMLCanvasElement.prototype.toBlob` und `getContext("2d")` Mocks für jsdom; `Image`-Konstruktor mockt `onload` asynchron.
+- `apps/web/src/component/character/creator/step/BasicInfoTab.tsx`: Bild-Upload mit Zuschneiden (ImageCropDialog) für den Spielercharakter-Editor im Kampf-Manager. Dateiauswahl öffnet Crop-Dialog, danach Upload via `CreatureApi.uploadCharacterImage` und `imageUrl`-Update.
+- Verifikation: `tsc --noEmit` grün; `vite build` grün; `vitest run` → 210 Tests grün, 2 vorbestehende `CharacterCreator`-Fehler unverändert.
 
 ### Initiative-Stift: vollständige Kreatur-Bearbeitung (2026-12-22)
 
@@ -139,3 +139,4 @@ SpellCreator is a DnD application for managing and supporting tabletop roleplayi
 | Kompaktere Initiativeliste-Einträge | Mehr Kreaturen gleichzeitig sichtbar | CombatantCard.tsx, PlayerCombatantCard.tsx |
 | Stift-Button = vollständige Bearbeitung, Namen-Klick = Umbenennen | Schnelles Umbenennen bleibt, vollständige Editierung ist über den Stift erreichbar | CombatantCard.tsx, CombatantEditDialog.tsx |
 | Server-Rename bei `PUT /monsters/:name` | Verhindert Duplikat-Dateien beim Umbenennen eines Monsters | apiRouter.ts |
+| Bild-Upload mit Zuschneiden für Spielercharaktere | Konsistente UX zwischen Monstern und Spielern; Porträt direkt im Spieler-Kampfanten-Karten hochladbar | PlayerCombatantCard.tsx, ImageCropDialog.tsx, creature-api.ts |

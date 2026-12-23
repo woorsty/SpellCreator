@@ -12,6 +12,7 @@ import { Button } from "../../../component/ui/Button";
 import { Card } from "../../../component/ui/Card";
 import { Label } from "../../../component/ui/Label";
 import { MonsterApi } from "../../../api/monster-api";
+import { ImageCropDialog } from "./ImageCropDialog";
 import { useCombatStore } from "../combatStore";
 
 type AddCombatantFormProps = {
@@ -511,6 +512,7 @@ export function AddCombatantForm({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   const monsters = useCombatStore((s) => s.monsters);
   const folderOptions = React.useMemo(() => {
@@ -598,15 +600,21 @@ export function AddCombatantForm({
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
-    setSelectedImage(file);
     setImageError(null);
     if (file) {
       const blobUrl = URL.createObjectURL(file);
-      setImagePreview(blobUrl);
-      void handleUploadImage(file, blobUrl);
-    } else {
-      setImagePreview(null);
+      setCropSrc(blobUrl);
     }
+    e.target.value = "";
+  };
+
+  const handleCropConfirm = async (blob: Blob) => {
+    const file = new File([blob], "cropped.png", { type: "image/png" });
+    setCropSrc(null);
+    setSelectedImage(file);
+    const blobUrl = URL.createObjectURL(file);
+    setImagePreview(blobUrl);
+    void handleUploadImage(file, blobUrl);
   };
 
   const handleUploadImage = async (file?: File, blobUrl?: string) => {
@@ -723,7 +731,15 @@ export function AddCombatantForm({
   if (!open) return null;
 
   return (
-    <Card variant="elevated" className="max-w-2xl w-full">
+    <>
+      {cropSrc && (
+        <ImageCropDialog
+          src={cropSrc}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setCropSrc(null)}
+        />
+      )}
+      <Card variant="elevated" className="max-w-2xl w-full">
       <form onSubmit={handleSubmit} className="p-4 space-y-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-serif font-bold text-text">
@@ -1106,6 +1122,7 @@ export function AddCombatantForm({
           </Button>
         </div>
       </form>
-    </Card>
+      </Card>
+    </>
   );
 }
