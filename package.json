@@ -14,7 +14,7 @@
     "clean": "pnpm -r run clean",
     "deploy": "pnpm run build && pnpm run deploy:pib",
     "deploy-full": "pnpm run build && pnpm run deploy:pib-full",
-    "deploy:pib": "pnpm run build && pnpm run deploy:server:pib && pnpm run deploy:web:pib && pnpm run deploy:server:pib:assets:icons && pnpm run deploy:server:pib:data:monsters && pnpm run deploy:restart",
+    "deploy:pib": "pnpm run build && pnpm run deploy:server:pib && pnpm run deploy:web:pib && pnpm run deploy:server:pib:assets:icons && pnpm run deploy:restart",
     "deploy:pib-full": "pnpm run build && pnpm run deploy:server:pib-full && pnpm run deploy:web:pib && pnpm run deploy:restart",
     "deploy:all": "pnpm run deploy:web:pib && pnpm run deploy:server:pib && pnpm run deploy:restart",
     "deploy:web": "scp -r apps/web/dist/* worsty@zeropi:/home/worsty/app/web/",
